@@ -1,13 +1,11 @@
 ---
 import Layout from '../../modules/Template/Layout.astro';
 import PageHero from '../../modules/Template/PageHero.astro';
-import Content from '../../modules/Template/Content.astro';
-import BookingForm from '../../modules/Contacts/BookingForm.astro';
-import Cta from '../../modules/Contacts/Cta.astro';
 import { need, getServices, type PageContent } from '../../lib/api';
 import { fillPage, absolute, businessLd, serviceLd, faqLd } from '../../lib/seo';
 import { site } from '../../config/site';
 import { assets } from '../../lib/assets';
+import { icons, carton } from '../../lib/serviceIcons';
 
 export async function getStaticPaths() {
   return (await getServices()).map((s) => ({ params: { slug: s.slug } }));
@@ -18,6 +16,8 @@ const page = fillPage(service.page);
 const crumbs = [{ name: 'Home', href: '/' }, { name: 'Services', href: '/services/' }, { name: service.name, href: `/services/${slug}/` }];
 const others = (await getServices()).filter((s) => s.slug !== slug);
 const image = assets.services[slug!];
+const id = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const icon = icons[slug!] ?? carton;
 const schema = [
   businessLd(Astro.site),
   serviceLd(service.name, absolute(`/services/${slug}/`, Astro.site), Astro.site, { '@type': 'State', name: site.address.region }),
@@ -26,27 +26,123 @@ const schema = [
 ---
 <Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} schema={schema} image={image?.[1]?.src}>
   <PageHero title={page.title} crumbs={crumbs} intro={page.intro} />
-  <div class="wrap mt-6 grid items-start gap-10 lg:grid-cols-[1fr_24rem]">
-    <div class="min-w-0">
-      {image && (
-        <img src={image[0]!.src} srcset={image.map((v) => `${v.src} ${v.width}w`).join(', ')} sizes="(min-width: 1024px) 44rem, 100vw"
-          width={image[0]!.width} height={image[0]!.height} alt={`${service.name} by ${site.name}`} class="aspect-[2/1] w-full rounded-md object-cover object-[center_35%]" fetchpriority="high" />
-      )}
-      <Content page={page} />
-    </div>
-    <aside class="sticky-form lg:mt-6"><BookingForm source="service" compact notes={false} direct service={service.name} heading={`Ask about ${service.name.toLowerCase()}`} /></aside>
+
+  <div class="wrap svc">
+    {page.sections.map((s, i) => (
+      <section id={id(s.heading)} class:list={{ 'svc-lead': i === 0 }}>
+        <div class="min-w-0">
+          <h2>{s.heading}</h2>
+          <div class="prose" set:html={s.html} />
+        </div>
+        {i === 0 && (image ? (
+          <img src={image[0]!.src} srcset={image.map((v) => `${v.src} ${v.width}w`).join(', ')} sizes="(min-width: 1024px) 36rem, 100vw"
+            width={image[0]!.width} height={image[0]!.height} alt={`${service.name} by ${site.name}`} class="w-full rounded-2xl object-cover" fetchpriority="high" />
+        ) : (
+          <svg class="svc-art" viewBox="0 0 400 320" aria-hidden="true">
+            <circle cx="200" cy="155" r="140" fill="#eaf1fd" />
+            <circle cx="322" cy="70" r="26" fill="#ffe3cc" />
+            <rect x="96" y="56" width="208" height="190" rx="34" fill="#002b5e" />
+            <g transform="translate(128 79) scale(6)" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" set:html={icon} />
+            <path d="M32 284h336" stroke="#c3d5f5" stroke-width="6" stroke-linecap="round" />
+            <g fill="#f4b679" stroke="#c9813d" stroke-width="3"><rect x="48" y="222" width="72" height="60" rx="6" /><rect x="68" y="182" width="48" height="40" rx="5" /><rect x="290" y="236" width="62" height="46" rx="6" /></g>
+            <path d="M84 222v18M92 182v12M321 236v14" stroke="#fff1e3" stroke-width="8" />
+          </svg>
+        ))}
+      </section>
+    ))}
+
+    {page.faqs.length > 0 && (
+      <section id="questions" class="svc-faq">
+        <h2>Common questions</h2>
+        <div class="faq">
+          {page.faqs.map((f, i) => (
+            <details open={i === 0}>
+              <summary>{f.question}</summary>
+              <div class="answer"><Fragment set:html={f.html} /></div>
+            </details>
+          ))}
+        </div>
+      </section>
+    )}
   </div>
-  <section class="wrap mt-14" aria-labelledby="other-title">
-    <h2 id="other-title" class="section-title">Other services</h2>
-    <ul class="mt-6 grid border-t border-line sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-4">
+
+  <nav class="wrap svc-others" aria-label="Other services">
+    <h2 class="section-title">Other services</h2>
+    <ul>
       {others.map((o) => (
-        <li class="border-b border-line">
-          <a href={`/services/${o.slug}/`} class="group flex items-center justify-between gap-3 py-3.5 text-[0.95rem] leading-snug font-semibold text-navy hover:text-brand-600">
-            {o.name}<span aria-hidden="true" class="text-brand-600 transition-transform group-hover:translate-x-1">→</span>
+        <li>
+          <a href={`/services/${o.slug}/`}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons[o.slug] ?? carton} />
+            {o.name}
           </a>
         </li>
       ))}
     </ul>
-  </section>
-  <Cta />
+  </nav>
 </Layout>
+
+<style is:global>
+  .svc { display: grid; gap: 1.5rem; margin-top: 2.5rem; }
+  .svc > section { min-width: 0; scroll-margin-top: 7rem; padding: 1.5rem; border: 1px solid #d6e4fb; border-radius: 1.5rem; background: #fff; }
+  .svc > section:nth-child(even) { background: #f5f8fe; }
+  .svc h2 { font-size: 1.55rem; font-weight: 800; line-height: 1.3; color: #12223a; }
+  .svc h2::after { content: ""; display: block; width: 3.5rem; height: 4px; margin-top: .6rem; border-radius: 99px; background: #e65c00; }
+  .svc .prose > p, .svc .prose > ul, .svc .prose > ol { max-width: none; }
+  .svc .prose > :last-child { margin-bottom: 0; }
+  .svc .prose h3 { margin-top: 1.5rem; padding-left: .75rem; border-left: 4px solid #0a4ebd; font-size: 1.1rem; font-weight: 800; color: #002b5e; }
+  /* Bullet lists become tiles, numbered lists become steps. */
+  .svc .prose ul { display: grid; gap: .7rem; padding: 0; list-style: none; }
+  .svc .prose ul li { position: relative; margin: 0; padding: .8rem 1rem .8rem 3rem; border: 1px solid #d6e4fb; border-radius: .9rem; background: #fff; }
+  .svc .prose ul li::before { content: "✓"; position: absolute; left: .85rem; top: .85rem; display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 99px; background: #e65c00; font-size: .8rem; font-weight: 800; color: #fff; }
+  .svc .prose ol { padding: 0; list-style: none; counter-reset: step; }
+  .svc .prose ol li { position: relative; margin: 0; padding: .35rem 0 1rem 3.25rem; counter-increment: step; }
+  .svc .prose ol li::before { content: counter(step); position: absolute; left: 0; top: .2rem; z-index: 1; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 99px; background: #002b5e; font-weight: 800; color: #fff; }
+  .svc .prose ol li:not(:last-child)::after { content: ""; position: absolute; left: 1.05rem; top: 2.4rem; bottom: -.2rem; width: 2px; background: #c3d5f5; }
+  .svc .prose table { display: block; width: 100%; overflow-x: auto; border-collapse: separate; border-spacing: 0; }
+  .svc .prose table:not(:has(th:nth-child(4))) { display: table; }
+  .svc .prose :is(th, td) { padding: .75rem 1rem; border: 0; border-bottom: 1px solid #d6e4fb; background: #fff; text-align: left; }
+  .svc .prose th { background: #002b5e; color: #fff; }
+  .svc .prose tbody td:first-child { font-weight: 800; color: #002b5e; }
+  .svc .svc-lead .prose ul li { padding: 1.1rem; background: #f5f8fe; font-size: .95rem; line-height: 1.55; }
+  .svc .svc-lead .prose ul li::before { left: 1.1rem; top: 1.1rem; width: 1.8rem; height: 1.8rem; }
+  .svc .svc-lead .prose ul li strong { display: flex; align-items: center; min-height: 1.8rem; margin-bottom: .6rem; padding-left: 2.5rem; font-size: 1.05rem; color: #002b5e; }
+  .svc .svc-lead .prose ul + p { margin-top: 1.25rem; padding: 1rem 1.25rem; border-left: 4px solid #e65c00; border-radius: .8rem; background: #fff6ef; }
+  .svc .svc-lead .prose ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 39.99rem) {
+    .svc > .svc-lead { padding: 1rem; }
+    .svc .svc-lead .prose ul { gap: .6rem; }
+    .svc .svc-lead .prose ul li { padding: .75rem; font-size: .85rem; line-height: 1.5; }
+    .svc .svc-lead .prose ul li::before { left: .75rem; top: .75rem; width: 1.5rem; height: 1.5rem; }
+    .svc .svc-lead .prose ul li strong { min-height: 1.5rem; padding-left: 2rem; font-size: .88rem; line-height: 1.3; }
+  }
+  .svc-art { display: block; width: 100%; max-width: 28rem; height: auto; margin: 1.5rem auto 0; }
+  .svc-faq .faq { margin-top: 1.25rem; }
+
+  .svc-others { display: block; margin-top: 3.5rem; margin-bottom: 4rem; }
+  .svc-others ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin-top: 1.5rem; }
+  .svc-others a { display: flex; flex-direction: column; align-items: center; gap: .5rem; height: 100%; padding: 1.1rem .75rem; border: 1px solid #d6e4fb; border-radius: 1.1rem; text-align: center; font-size: .9rem; font-weight: 700; line-height: 1.3; color: #002b5e; transition: background .2s, color .2s; }
+  .svc-others a:hover { background: #002b5e; color: #fff; }
+  .svc-others svg { width: 2rem; height: 2rem; }
+
+  @media (min-width: 48rem) {
+    .svc > section { padding: 2rem 2.25rem; }
+    .svc .prose table { display: table; }
+    .svc .prose ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .svc-others ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 64rem) {
+    .svc > .svc-lead { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 2.5rem; }
+    .svc > .svc-lead .prose ul { grid-template-columns: 1fr; }
+    .svc-art { margin-top: 0; }
+    /* With a list or table: heading and first lines sit beside the drawing, the rest takes the full width. */
+    .svc > .svc-lead:has(ul, table) { grid-template-columns: 1.3fr 1fr; gap: 0 2.5rem; }
+    .svc-lead:has(ul, table) > div, .svc-lead:has(ul, table) .prose { display: contents; }
+    .svc-lead:has(ul, table) h2 { grid-area: 1 / 1; align-self: end; }
+    .svc-lead:has(ul, table) .prose > p:first-child { grid-area: 2 / 1; align-self: start; margin-top: 1.25rem; font-size: 1.15rem; }
+    .svc-lead:has(ul, table) > :is(svg, img) { grid-area: 1 / 2 / 3 / 3; max-width: 20rem; justify-self: center; }
+    .svc-lead:has(ul, table) .prose > :not(p:first-child) { grid-column: 1 / -1; }
+    .svc .svc-lead .prose ul { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); margin: 1.5rem 0 0; }
+    .svc .svc-lead .prose ul:has(li:nth-child(8)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .svc-others ul { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  }
+</style>

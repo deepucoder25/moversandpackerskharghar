@@ -1,0 +1,79 @@
+---
+// FAQs: each "## Group" in content/pages/faqs.md holds "### Question" blocks. A search box filters them.
+import type { PageContent } from '../../lib/api';
+import { site, whatsappLink } from '../../config/site';
+import { faqGroups } from '../../lib/faqs';
+interface Props { page: PageContent }
+const { page } = Astro.props;
+const groups = faqGroups(page);
+---
+<div class="wrap qa" data-qa>
+  <aside>
+    <label class="qa-search">
+      <span class="sr-only">Search the questions</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM20 20l-4-4" /></svg>
+      <input type="search" placeholder="Search a question" autocomplete="off" />
+    </label>
+    <nav aria-label="Question groups">
+      {groups.map((g, i) => <a href={`#group-${i}`}>{g.title}<span>{g.items.length}</span></a>)}
+    </nav>
+  </aside>
+  <div class="min-w-0">
+    <p class="qa-none" hidden>No question matches that. Call {site.phone} or <a href={whatsappLink()} target="_blank" rel="noopener">message us</a>.</p>
+    {groups.map((g, i) => (
+      <section id={`group-${i}`}>
+        <h2>{g.title}</h2>
+        <div class="faq">
+          {g.items.map((item, n) => (
+            <details open={i === 0 && n === 0}>
+              <summary set:html={item.question} />
+              <div class="answer" set:html={item.html} />
+            </details>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</div>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const box = document.querySelector<HTMLElement>('[data-qa]');
+    if (!box) return;
+    const none = box.querySelector<HTMLElement>('.qa-none')!;
+    box.querySelector('input')!.addEventListener('input', (e) => {
+      const word = (e.target as HTMLInputElement).value.trim().toLowerCase();
+      let found = 0;
+      box.querySelectorAll<HTMLElement>('section').forEach((group) => {
+        let shown = 0;
+        group.querySelectorAll('details').forEach((d) => {
+          d.hidden = !!word && !d.textContent!.toLowerCase().includes(word);
+          if (!d.hidden) shown++;
+        });
+        group.hidden = !shown;
+        found += shown;
+      });
+      none.hidden = found > 0;
+    });
+  });
+</script>
+
+<style is:global>
+  .qa { display: grid; gap: 2rem; margin-top: 2rem; margin-bottom: 4rem; }
+  @media (min-width: 64rem) { .qa { grid-template-columns: 19rem minmax(0, 1fr); align-items: start; } .qa aside { position: sticky; top: 6rem; } }
+  .qa-search { display: flex; align-items: center; gap: .6rem; padding: 0 1rem; border: 2px solid #d6e4fb; border-radius: 99px; background: #fff; }
+  .qa-search:focus-within { border-color: #0a4ebd; }
+  .qa-search svg { width: 1.2rem; height: 1.2rem; flex: none; fill: none; stroke: #0a4ebd; stroke-width: 2.2; stroke-linecap: round; }
+  .qa-search input { width: 100%; min-height: 3.1rem; border: 0; background: transparent; outline: none; }
+  .qa nav { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+  @media (min-width: 64rem) { .qa nav { flex-direction: column; padding: .75rem; border-radius: 1.35rem; background: linear-gradient(160deg, #002b5e, #0a4ebd); } }
+  .qa nav a { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .55rem .8rem; border-radius: .9rem; background: #002b5e; font-size: .9rem; font-weight: 700; color: #fff; }
+  @media (min-width: 64rem) { .qa nav a { background: transparent; } }
+  .qa nav a:hover { background: #e65c00; }
+  .qa nav span { display: grid; place-items: center; min-width: 1.6rem; height: 1.6rem; border-radius: 99px; background: #fff; font-size: .75rem; color: #002b5e; }
+  .qa section { margin-bottom: 2.25rem; scroll-margin-top: 6rem; }
+  .qa section h2 { margin-bottom: .75rem; padding-left: 1rem; border-left: 6px solid #e65c00; font-size: 1.4rem; font-weight: 800; color: #12223a; }
+  .qa .faq .answer p { max-width: none; }
+  .qa-none { padding: 1.25rem; border: 1px dashed #b9cdf0; border-radius: 1rem; text-align: center; }
+  .qa-none a { font-weight: 700; color: #0a4ebd; text-decoration: underline; }
+</style>

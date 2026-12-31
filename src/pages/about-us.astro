@@ -1,13 +1,31 @@
 ---
 import Layout from '../modules/Template/Layout.astro';
 import PageHero from '../modules/Template/PageHero.astro';
-import ServiceList from '../modules/Services/ServiceList.astro';
 import Cta from '../modules/Contacts/Cta.astro';
 import { need, type PageContent } from '../lib/api';
 import { fillPage, businessLd } from '../lib/seo';
 import { site } from '../config/site';
 
 const page = fillPage(await need<PageContent>('/pages/about-us'));
+// Sections shown as half text, half drawing. The drawings are our own SVG.
+const art: Record<string, string> = {
+  'What we move': `
+    <circle cx="200" cy="150" r="138" fill="#eaf1fd"/><path d="M24 248h352" stroke="#c3d5f5" stroke-width="6" stroke-linecap="round"/>
+    <rect x="48" y="96" width="196" height="124" rx="12" fill="#0a4ebd"/><path d="M80 96v124M112 96v124" stroke="#2f6fd6" stroke-width="3"/>
+    <path d="M254 132h54l38 44v44h-92z" fill="#002b5e"/><path d="M266 144h36l24 30h-60z" fill="#bcd4fb"/>
+    <rect x="140" y="128" width="84" height="34" rx="6" fill="#e65c00"/><path d="M152 145h60" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+    <g fill="#12223a"><circle cx="104" cy="226" r="24"/><circle cx="304" cy="226" r="24"/></g><g fill="#fff"><circle cx="104" cy="226" r="9"/><circle cx="304" cy="226" r="9"/></g>
+    <g fill="#f4b679" stroke="#c9813d" stroke-width="3"><rect x="70" y="56" width="54" height="40" rx="5"/><rect x="132" y="44" width="46" height="52" rx="5"/><rect x="186" y="66" width="40" height="30" rx="5"/></g>
+    <path d="M97 56v16M155 44v18M206 66v12" stroke="#fff1e3" stroke-width="7"/>`,
+  'How we price a job': `
+    <circle cx="200" cy="150" r="138" fill="#fff1e6"/>
+    <rect x="92" y="34" width="188" height="236" rx="16" fill="#fff" stroke="#002b5e" stroke-width="5"/>
+    <rect x="146" y="20" width="80" height="30" rx="9" fill="#002b5e"/>
+    <g stroke="#c3d5f5" stroke-width="9" stroke-linecap="round"><path d="M146 92h104M146 130h82M146 168h104M146 206h66"/></g>
+    <g fill="none" stroke="#0a4ebd" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M112 91l8 8 14-16M112 129l8 8 14-16M112 167l8 8 14-16M112 205l8 8 14-16"/></g>
+    <circle cx="288" cy="220" r="50" fill="#e65c00"/><text x="288" y="241" text-anchor="middle" font-size="58" font-weight="800" fill="#fff">₹</text>`,
+};
+
 const crumbs = [{ name: 'Home', href: '/' }, { name: page.title, href: '/about-us/' }];
 const facts = [
   site.established && { value: String(site.established), label: 'Established' },
@@ -15,34 +33,9 @@ const facts = [
   site.googleRating && { value: `${site.googleRating} / 5`, label: 'Google rating' },
   site.googleReviewCount && { value: site.googleReviewCount, label: 'Google reviews' },
 ].filter(Boolean) as { value: string; label: string }[];
-const steps = [
-  { title: 'Send your enquiry', text: 'Tell us what you need, by phone, WhatsApp or the form.' },
-  { title: 'Talk it through', text: 'We ask a few questions so we understand the job properly.' },
-  { title: 'Read the proposal', text: 'Check what is included, what costs extra and when to pay.' },
-  { title: 'Confirm and start', text: 'Agree the terms in writing and we fix a start date.' },
-];
 ---
 <Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} schema={[businessLd(Astro.site)]}>
-  <PageHero title={page.title} crumbs={crumbs} />
-
-  <section class="wrap mt-10 grid items-center gap-10 lg:grid-cols-2">
-    <div>
-      <h2 class="section-title">Two offices in {site.address.locality}</h2>
-      <div class="prose mt-3" set:html={page.intro} />
-      <div class="mt-5 flex flex-wrap gap-3">
-        <a class="btn btn-accent" href="/contact-us/">Send an enquiry</a>
-        {site.phone && <a class="btn btn-light" href={`tel:${site.phoneIntl}`}>Call {site.phone}</a>}
-      </div>
-    </div>
-    <ul class="grid gap-4">
-      {[['Head office', site.addressText], ['Second office', site.address2]].filter(([, v]) => v).map(([label, value]) => (
-        <li class="rounded-2xl border border-line bg-white p-6 shadow-[0_28px_44px_-34px_rgb(0_43_94/.5)]">
-          <p class="text-lg font-extrabold text-accent">{label}</p>
-          <address class="mt-2 not-italic">{value}</address>
-        </li>
-      ))}
-    </ul>
-  </section>
+  <PageHero title={page.title} crumbs={crumbs} intro="We pack and move homes, offices and vehicles from our two offices in Kharghar." />
 
   {facts.length > 0 && (
     <section class="mt-12 bg-ink text-white" aria-label="Company facts">
@@ -57,30 +50,43 @@ const steps = [
     </section>
   )}
 
-  <section class="wrap mt-12 grid gap-5 md:grid-cols-3">
+  <div class="wrap about-body">
     {page.sections.map((s) => (
-      <div class="card border-t-4 border-t-brand-600">
-        <h2 class="text-lg">{s.heading}</h2>
-        <div class="prose text-base" set:html={s.html} />
-      </div>
+      <section data-part={s.heading}>
+        <div>
+          <h2>{s.heading}</h2>
+          <div class="prose" set:html={s.html} />
+        </div>
+        {art[s.heading] && <svg class="about-art" viewBox="0 0 400 290" aria-hidden="true" set:html={art[s.heading]} />}
+      </section>
     ))}
-  </section>
-
-  <section class="wrap mt-14">
-    <h2 class="section-title">How we start working together</h2>
-    <ol class="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-      {steps.map((s, i) => (
-        <li class="border-t-2 border-line pt-4">
-          <span class="flex size-9 items-center justify-center rounded-full bg-brand-600 font-bold text-white" aria-hidden="true">{i + 1}</span>
-          <h3 class="mt-3 text-lg">{s.title}</h3>
-          <p class="mt-1 text-[0.95rem]">{s.text}</p>
-        </li>
-      ))}
-    </ol>
-    <p class="mt-5"><a class="font-semibold text-brand-600 underline" href="/how-it-works/">See how it works, step by step</a></p>
-  </section>
-
-  <section class="wrap mt-14"><ServiceList heading="What we do" /></section>
+  </div>
 
   <Cta />
 </Layout>
+
+<style is:global>
+  /* One column of sections. Some are half text and half drawing, two sit side by side. */
+  .about-body { display: grid; gap: 2rem; margin-top: 3.5rem; }
+  .about-body > section { padding: 1.75rem; border: 1px solid #d6e4fb; border-radius: 1.25rem; background: #fff; }
+  .about-body h2 { padding-left: .9rem; border-left: 5px solid #e65c00; font-size: 1.5rem; font-weight: 800; color: #12223a; }
+  .about-body .prose > p { max-width: none; }
+  .about-body .prose > :last-child { margin-bottom: 0; }
+  .about-art { display: block; width: 100%; max-width: 30rem; height: auto; margin: 1.5rem auto 0; }
+  .about-body > section:has(.about-art) { padding-inline: 0; border: 0; }
+  .about-body > section[data-part="How we like to work"] { border: 0; background: linear-gradient(140deg, #002b5e, #0a4ebd); }
+  .about-body > section[data-part="How we like to work"] :is(h2, p, strong, a) { color: #fff; }
+  .about-body > section[data-part="How we like to work"] .prose > p + p { margin-top: 1rem; padding: 1.1rem 1.25rem; border-top: 3px solid #ff8a33; border-radius: .9rem; background: rgb(255 255 255 / .09); }
+  .about-body > section[data-part="Who books us"], .about-body > section[data-part="What we ask from you"] { background: #f5f8fe; }
+  .about-body > section[data-part="What we will not carry"] { border-color: #ffd9bd; background: #fff6ef; }
+  @media (min-width: 64rem) {
+    .about-body { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .about-body > section { grid-column: 1 / -1; padding: 2rem 2.25rem; }
+    .about-body > section:has(.about-art) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 3rem; }
+    .about-art { margin-top: 0; }
+    .about-body > section[data-part="How we price a job"] .about-art { order: -1; }
+    .about-body > section[data-part="How we like to work"] .prose { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1.25rem; }
+    .about-body > section[data-part="How we like to work"] .prose > p:first-child { grid-column: 1 / -1; }
+    .about-body > section[data-part="If something goes wrong"], .about-body > section[data-part="What we will not carry"] { grid-column: span 1; }
+  }
+</style>
