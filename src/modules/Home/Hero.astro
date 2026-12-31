@@ -188,7 +188,7 @@ const [, first = '', joiner = lead] = lead.match(/^(.*?)\s*\b(in\s+)$/) ?? [];
   .hx-city path { fill: none; stroke: #e65c00; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1; }
   /* The mover stands to the left of the form on wide screens, and at its top corner elsewhere. */
   .hx-mover { position: absolute; right: .4rem; top: .2rem; width: 5rem; z-index: 2; pointer-events: none; }
-  @media (max-width: 26rem) { .hx-mover { display: none; } }
+  @media (width < 64rem) { .hx-mover { display: none; } }
   @media (min-width: 80rem) { .hx-mover { right: calc(100% - .5rem); top: auto; bottom: -.5rem; width: 13rem; } }
   .hx-form { position: relative; width: 100%; max-width: 30rem; margin-inline: auto; }
   /* Glass form: the background shows through. */
