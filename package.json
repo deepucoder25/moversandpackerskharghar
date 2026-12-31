@@ -8,6 +8,7 @@
     "start": "node app.js",
     "uploaded": "node app.js uploaded",
     "dev": "node app.js dev",
+    "data": "node scripts/site-data.mjs",
     "assets": "node scripts/prepare-assets.mjs",
     "check": "node scripts/check-site.mjs",
     "test": "node --test --test-force-exit tests/api.test.mjs"

@@ -123,6 +123,9 @@ function assemble() {
     writeFileSync(join(app, 'writable', folder, 'index.html'), '');
   }
   writeFileSync(join(app, 'base.php'), `<?php return '${base}';\n`);
+  // Photos added in the local admin go along, so that uploading the release carries them.
+  const uploads = join(root, 'storage', 'uploads');
+  if (existsSync(uploads)) cpSync(uploads, join(release, 'api', 'v1', 'media', 'file'), { recursive: true });
   // public/index.php is already in the release: Astro copies everything in public/.
   const extra = join(root, 'deploy', 'release-files');
   cpSync(join(extra, 'htaccess'), join(release, '.htaccess'));

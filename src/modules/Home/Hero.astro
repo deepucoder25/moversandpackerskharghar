@@ -9,7 +9,7 @@ import type { Crumb } from '../../lib/seo';
 
 // The area pages use the same hero with their own words: the highlighted place, the small label and the page path.
 interface Props { title: string; intro?: string; place?: string; label?: string; crumbs?: Crumb[] }
-const services = (await getServices()).map((s) => [s.name, `/services/${s.slug}/`]);
+const services = (await getServices()).map((s) => [s.name, `services/${s.slug}/`]);
 const { title, intro, place = site.homeCity, label = 'Kharghar, Navi Mumbai', crumbs = [] } = Astro.props;
 const [lead, tail] = title.includes(place) ? title.split(place) : [title, undefined];
 // Two rows: the words before "in" on the first, "in <city>" on the second.
@@ -29,7 +29,7 @@ const [, first = '', joiner = lead] = lead.match(/^(.*?)\s*\b(in\s+)$/) ?? [];
   </div>
 
   {/* Service names that travel along the bottom curve, from right to left. */}
-  <svg class="hx-names" role="navigation" aria-label="Services" data-services={JSON.stringify(services)}>
+  <svg class="hx-names" role="navigation" aria-label="Services" data-base="/" data-services={JSON.stringify(services)}>
     <path id="hx-names-path" fill="none" />
     {/* An unseen wide strip, so the pointer is noticed between the names too. */}
     <path class="hx-hit" fill="none" />
@@ -85,7 +85,7 @@ const [, first = '', joiner = lead] = lead.match(/^(.*?)\s*\b(in\s+)$/) ?? [];
     // One round of links. Only the first round can be reached with the keyboard or a screen reader.
     const add = (first: boolean) => services.forEach(([name, href]) => {
       const link = make('a', name);
-      link.setAttribute('href', href);
+      link.setAttribute('href', svg.dataset.base + href);
       if (!first) {
         link.setAttribute('tabindex', '-1');
         link.setAttribute('aria-hidden', 'true');
