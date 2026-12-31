@@ -4,6 +4,7 @@
 // table row becomes its own box, labelled from the table's header row.
 import type { PageContent } from '../../lib/api';
 import { site } from '../../config/site';
+import { areas, areaPath, areaTitle } from '../../lib/areas';
 interface Props { page: PageContent }
 const { page } = Astro.props;
 
@@ -80,8 +81,6 @@ const bands = page.sections.map((s, i) => {
   const found = layouts.find(([re]) => re.test(s.heading));
   return { ...s, id: slug(s.heading), kind: found?.[1] ?? 'services', kicker: found?.[2] ?? 'Home moves', body: boxes(s.html, found?.[3] ?? ['home', 'pin', 'truck', 'building', 'car', 'store'], found?.[1] === 'rates'), tint: i % 2 === 1 };
 });
-// The same list as the locations page of the old site.
-const areas = [...[2, 4, 6, 7, 8, 10, 11, 12, 15, 18, 19, 20, 21, 34, 35].map((n) => `Sector ${n}`), 'Utsav Chowk', 'Shilp Chowk', 'Jalvayu Vihar', 'Kendriya Vihar', 'Hiranandani'];
 ---
 {bands.map((b) => (
   <section id={b.id} class:list={['hc', `hc-${b.kind}`, b.tint && 'hc-tint']} aria-labelledby={`${b.id}-t`}>
@@ -92,7 +91,7 @@ const areas = [...[2, 4, 6, 7, 8, 10, 11, 12, 15, 18, 19, 20, 21, 34, 35].map((n
       </header>
       {b.kind === 'areas' && (
         <ul class="hc-chips" aria-label="Kharghar areas we cover">
-          {areas.map((a) => <li><Fragment set:html={icon('pin')} /><span>Packers &amp; Movers {a} Kharghar</span></li>)}
+          {areas.map((a) => <li><Fragment set:html={icon('pin')} /><a href={areaPath(a)}>{areaTitle(a)}</a></li>)}
         </ul>
       )}
       <div class="hc-body" set:html={b.body} />

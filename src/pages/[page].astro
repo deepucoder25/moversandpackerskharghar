@@ -29,5 +29,7 @@ const schema = [...(page.key === 'about-us' ? [businessLd(Astro.site)] : []), ..
   /* The branch list as boxes. */
   .branches .prose li::before { display: none; }
   .branches .prose ul { max-width: none; display: grid; gap: .75rem; padding: 0; list-style: none; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
-  .branches .prose li { margin: 0; padding: .85rem 1rem; border: 1px solid #d9e1ee; border-left: 3px solid #e65c00; border-radius: .75rem; font-weight: 600; color: #12223a; }
+  .branches .prose li a { display: block; padding: .85rem 1rem; color: inherit; text-decoration: none; }
+  .branches .prose li:hover { border-color: #0a4ebd; background: #eaf1fd; }
+  .branches .prose li { margin: 0; padding: 0; border: 1px solid #d9e1ee; border-left: 3px solid #e65c00; border-radius: .75rem; font-weight: 600; color: #12223a; }
 </style>

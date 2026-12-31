@@ -1,0 +1,112 @@
+---
+// One page for each sector or area. The text is in src/lib/areas.ts.
+import Layout from '../../modules/Template/Layout.astro';
+import Hero from '../../modules/Home/Hero.astro';
+import { areas, areaPath, areaTitle } from '../../lib/areas';
+import { getServices } from '../../lib/api';
+import { businessLd } from '../../lib/seo';
+import { site, whatsappLink } from '../../config/site';
+
+export function getStaticPaths() {
+  return areas.map((area) => ({ params: { area: `${area.slug}-kharghar` }, props: { area } }));
+}
+const { area } = Astro.props;
+
+// An area with its own article in content/areas/<slug>.md shows that in place of the short text.
+const articles = import.meta.glob<any>('../../../content/areas/*.md', { eager: true });
+const article = articles[`../../../content/areas/${area.slug}.md`];
+// "### ...?" headings and the paragraphs under them are also given to search engines as questions.
+const faqs = article ? [...article.rawContent().replace(/\r\n/g, '\n').matchAll(/^### (.+\?)\n\n([^#]+)/gm)]
+  .map((m: any) => ({ '@type': 'Question', name: m[1], acceptedAnswer: { '@type': 'Answer', text: m[2].trim().replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') } })) : [];
+// The last section of an article holds the questions. It is shown as the same open-and-close list as on the home page.
+const html: string = article ? await article.compiledContent() : '';
+const cut = html.lastIndexOf('<h2');
+const bodyEnd = cut < 0 ? html.length : html.indexOf('</h2>', cut) + 5;
+// Each part of the article gets its own block; the one with the questions comes last.
+const parts = html.slice(0, cut < 0 ? html.length : cut).split(/(?=<h2)/).filter((part) => part.trim());
+const questionsHeading = html.slice(cut < 0 ? html.length : cut, bodyEnd);
+const answers = html.slice(bodyEnd).split(/<h3[^>]*>/).slice(1).map((part) => {
+  const [q, a = ''] = part.split('</h3>');
+  return { q, a };
+});
+const services = await getServices();
+const title = areaTitle(area);
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Locations', href: '/locations/' }, { name: area.name, href: areaPath(area) }];
+const others = areas.filter((a) => a.slug !== area.slug);
+---
+<Layout title={article ? article.frontmatter.metaTitle : `${title} | ${site.name}`} description={article ? article.frontmatter.metaDescription : `Home and office shifting in ${area.name}, Kharghar. ${area.heading} and get a written quote. Call ${site.phone}.`} crumbs={crumbs} schema={[businessLd(Astro.site), ...(faqs.length ? [{ '@type': 'FAQPage', mainEntity: faqs }] : [])]}>
+  <Hero title={`Packers and Movers in ${area.name} Kharghar`} place={`${area.name} Kharghar`} label={`${area.name}, Kharghar, Navi Mumbai`} intro={`<p>${area.intro}</p>`} crumbs={crumbs} />
+  {article && (
+    <div class="wrap mt-10">
+      <article class="prose area-article max-w-none!">
+        {parts.map((part) => <section class="area-block" set:html={part} />)}
+        <section class="area-block">
+          <Fragment set:html={questionsHeading} />
+          <div class="faq">
+            {answers.map((item, i) => (
+              <details open={i === 0}>
+                <summary set:html={item.q} />
+                <div class="answer" set:html={item.a} />
+              </details>
+            ))}
+          </div>
+        </section>
+      </article>
+    </div>
+  )}
+  {!article && <div class="wrap mt-10 grid gap-8 lg:grid-cols-[1.6fr_1fr]">
+    <div class="prose">
+      <h2 class="mt-0!">{area.heading} in {area.name}</h2>
+      {area.tips.map((tip) => <p>{tip}</p>)}
+      <h2>What we move from {area.name}</h2>
+      <ul>{services.map((s) => <li><a href={`/services/${s.slug}/`}>{s.name}</a>: {s.summary}</li>)}</ul>
+      <p>Charges depend on the amount of goods, floors, lift access, distance and date. See the <a href="/#packers-and-movers-charges-in-kharghar">price guide</a> for starting estimates.</p>
+    </div>
+    <aside class="card h-fit">
+      <p class="text-lg font-extrabold text-navy">Get a quote for {area.name}</p>
+      <p class="mt-2 text-sm">Tell us both addresses and your moving date.</p>
+      <div class="mt-4 grid gap-2">
+        <a class="btn btn-accent" href="/contact-us/" data-quote>Get Quote</a>
+        {site.phone && <a class="btn btn-dark" href={`tel:${site.phoneIntl}`}>Call {site.phone}</a>}
+        {site.whatsapp && <a class="btn btn-wa" target="_blank" rel="noopener" href={whatsappLink(`Hello, I would like a shifting quote for ${area.name}, Kharghar.`)}>WhatsApp</a>}
+      </div>
+    </aside>
+  </div>}
+  <nav class="wrap mt-12" aria-label="Other areas">
+    <h2 class="text-xl font-extrabold text-navy">Other areas in Kharghar</h2>
+    <ul class="mt-4 flex flex-wrap gap-2">
+      {others.map((a) => <li><a class="area-chip" href={areaPath(a)}>{a.name}</a></li>)}
+    </ul>
+  </nav>
+  <section class="wrap mt-12 mb-16" aria-label={`Map of ${area.name}, Kharghar`}>
+    <h2 class="text-xl font-extrabold text-navy">{area.name}, Kharghar on the map</h2>
+    <iframe class="area-map" title={`Map of ${area.name}, Kharghar, Navi Mumbai`} loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen
+      src={`https://www.google.com/maps?q=${encodeURIComponent(`${area.name}, Kharghar, Navi Mumbai 410210`)}&z=15&hl=en&output=embed`}></iframe>
+  </section>
+
+</Layout>
+
+<style is:global>
+  /* The parts of an article take turns: plain, then a tinted panel. */
+  .area-block { padding: 1.5rem 0; }
+  .area-block:nth-child(even) { margin: 1rem 0; padding: 1.75rem 1.1rem; border: 1px solid #dbe6fb; border-radius: 1.5rem; background: linear-gradient(165deg, #f2f6fe, #fbfcff 70%); }
+  @media (min-width: 48rem) { .area-block { padding: 1.75rem 2.25rem; } .area-block:nth-child(even) { padding: 2.25rem; } }
+  .area-block > :is(p, ul, ol, table) { max-width: none; }
+  .area-block > :last-child { margin-bottom: 0; }
+  .area-article h2 { position: relative; margin-top: 0; padding-left: 1.15rem; scroll-margin-top: 6rem; }
+  .area-article h2::before { content: ''; position: absolute; left: 0; top: .1em; bottom: .1em; width: 6px; border-radius: 99px; background: linear-gradient(180deg, #e65c00, #ffb066); }
+  .area-block:first-child > h2 + p { font-size: 1.17rem; color: #12223a; }
+  .area-article .area-block > h3 { display: flex; align-items: center; gap: .65rem; scroll-margin-top: 6rem; }
+  .area-article .area-block > h3::before { content: ''; flex: none; width: .7rem; height: .7rem; border-radius: .2rem; background: #0a4ebd; transform: rotate(45deg); }
+  .area-article .area-block ul > li::before { content: '✓'; top: .25em; left: 0; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 99px; background: #e65c00; font-size: .75rem; font-weight: 800; line-height: 1; color: #fff; }
+  .area-article table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid #c9d9f6; box-shadow: 0 30px 45px -32px rgb(0 43 94 / .6); }
+  .area-article th, .area-article td { border-width: 0 0 1px; }
+  .area-article thead th { background: linear-gradient(180deg, #0a4ebd, #083f99); border-bottom: 4px solid #e65c00; }
+  .area-article tbody tr:last-child td { border-bottom: 0; }
+  .area-article tbody tr:hover td { background: #fff3ea; }
+  .area-article .faq .answer > p { max-width: none; }
+  .area-map { display: block; width: 100%; height: 25rem; margin-top: 1rem; border: 1px solid #c9d9f6; border-radius: 1.5rem; background: #f2f6fe; box-shadow: 0 30px 45px -32px rgb(0 43 94 / .6); }
+  .area-chip { display: flex; align-items: center; gap: .45rem; padding: .5rem 1rem; border: 1px solid #d6e4fb; border-radius: 99px; background: #f5f8fe; font-size: .875rem; font-weight: 700; color: #002b5e; transition: transform .2s, background .2s, color .2s; }
+  .area-chip::before { content: ''; width: .55rem; height: .55rem; border: 2px solid #e65c00; border-radius: 99px; }
+  .area-chip:hover { transform: translateY(-2px); background: #002b5e; color: #fff; }
+</style>

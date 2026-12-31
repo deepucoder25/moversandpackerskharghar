@@ -5,24 +5,98 @@ import Content from '../modules/Template/Content.astro';
 import BookingForm from '../modules/Contacts/BookingForm.astro';
 import { need, type PageContent } from '../lib/api';
 import { fillPage, businessLd } from '../lib/seo';
-import { site } from '../config/site';
+import { site, whatsappLink } from '../config/site';
 
 const page = fillPage(await need<PageContent>('/pages/contact-us'));
+const tel = (number: string) => `tel:+91${number.replace(/\D/g, '').slice(-10)}`;
+const offices = [['Head office', site.addressText], ['Second office', site.address2]].filter(([, address]) => address) as [string, string][];
+const place = (address: string) => encodeURIComponent(`${site.name}, ${address}`);
 const crumbs = [{ name: 'Home', href: '/' }, { name: page.title, href: '/contact-us/' }];
 ---
 <Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} schema={[businessLd(Astro.site)]}>
   <PageHero title={page.title} crumbs={crumbs} intro={page.intro} />
-  <div class="wrap mt-8 grid items-start gap-10 lg:grid-cols-[1fr_28rem]">
-    <div>
-      <div class="card">
-        {site.phone && <p><span class="label">Phone</span><a class="text-2xl font-bold text-brand-600" href={`tel:${site.phoneIntl}`}>{site.phone}</a></p>}
-        {site.phone2 && <p class="mt-4"><span class="label">Second number</span><a class="text-xl font-bold text-brand-600" href={`tel:+91${site.phone2.replace(/\D/g, "").slice(-10)}`}>{site.phone2}</a></p>}
-        {<p class="mt-4" data-email hidden={!site.email}><span class="label">Email</span><a href={`mailto:${site.email}`}>{site.email}</a></p>}
-        <p class="mt-4"><span class="label">Head office</span>{site.addressText}</p>
-        {site.address2 && <p class="mt-4"><span class="label">Second office</span>{site.address2}</p>}
+  <div class="wrap contact mt-8 mb-16">
+    <ul class="ways">
+      {site.phone && (
+        <li class="way call">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" /></svg>
+          <p><span>Call us</span>
+            <a href={tel(site.phone)}>{site.phone}</a>
+            {site.phone2 && <a href={tel(site.phone2)}>{site.phone2}</a>}
+          </p>
+        </li>
+      )}
+      {site.whatsapp && (
+        <li class="way chat">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.7-4.8A8.5 8.5 0 1 1 8 19.4ZM9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.8-2.3-1.1-1 1c-1.2-.5-2.3-1.6-2.8-2.8l1-1L10.3 7Z" /></svg>
+          <p><span>WhatsApp</span><a class="stretch" target="_blank" rel="noopener" href={whatsappLink()}>Chat with us</a></p>
+        </li>
+      )}
+      <li class="way mail" data-email hidden={!site.email}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7" /></svg>
+        <p><span>Email</span><a class="stretch" href={`mailto:${site.email}`}>{site.email}</a></p>
+      </li>
+    </ul>
+
+    <div class="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_34rem]">
+      <div class="min-w-0">
+        <ul class="offices">
+          {offices.map(([name, address]) => (
+            <li>
+              <iframe title={`Map of our ${name.toLowerCase()}`} loading="lazy" referrerpolicy="no-referrer-when-downgrade" src={`https://www.google.com/maps?q=${name === 'Head office' ? encodeURIComponent('Koparkar Apartment, Sector 10, Kharghar, Navi Mumbai 410210') : place(address)}&z=15&hl=en&output=embed`}></iframe>
+              <div>
+                <h2>{name}</h2>
+                <address>{address}</address>
+                <a target="_blank" rel="noopener" href={`https://www.google.com/maps/dir/?api=1&destination=${place(address)}`}>Get directions →</a>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div class="tell"><Content page={page} /></div>
       </div>
-      <Content page={page} />
+      <div class="slip enquiry lg:sticky lg:top-24"><BookingForm source="contact" heading="Send an enquiry" compact /></div>
     </div>
-    <div class="slip"><BookingForm source="contact" heading="Send an enquiry" compact /></div>
   </div>
 </Layout>
+
+<style is:global>
+  .contact ul { margin: 0; padding: 0; list-style: none; }
+  .contact .ways { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+  .contact .way { position: relative; display: flex; align-items: center; gap: 1rem; padding: 1.25rem; border-radius: 1.35rem; color: #fff; box-shadow: 0 26px 36px -28px rgb(0 43 94 / .8); transition: transform .2s; }
+  .contact .way[hidden] { display: none; }
+  .contact .way:hover { transform: translateY(-4px); }
+  .contact .call { background: linear-gradient(130deg, #c24e00, #8f3900); }
+  .contact .chat { background: linear-gradient(130deg, #0f8a4b, #0a5c33); }
+  .contact .mail { background: linear-gradient(130deg, #0a4ebd, #002b5e); }
+  .contact .way svg { flex: none; width: 3.4rem; height: 3.4rem; padding: .8rem; border-radius: 1rem; background: rgb(255 255 255 / .16); fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .contact .way p { min-width: 0; margin: 0; }
+  .contact .way span { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .85; }
+  .contact .way a { display: block; font-size: 1.15rem; font-weight: 800; line-height: 1.5; color: #fff; overflow-wrap: anywhere; }
+  .contact .way.mail a { font-size: .95rem; }
+  .contact .way a.stretch::after { content: ''; position: absolute; inset: 0; border-radius: 1.35rem; }
+  .contact .offices { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
+  .contact .offices li { display: flex; flex-direction: column; overflow: hidden; border: 1px solid #d6e4fb; border-radius: 1.35rem; background: #fff; box-shadow: 0 28px 40px -32px rgb(0 43 94 / .6); }
+  .contact .offices iframe { width: 100%; height: 13rem; border: 0; background: #eef3fc; }
+  .contact .offices li > div { display: flex; flex: 1; flex-direction: column; align-items: flex-start; padding: 1.1rem 1.25rem 1.25rem; border-top: 4px solid #e65c00; }
+  .contact .offices h2 { margin: 0; font-size: 1.15rem; font-weight: 800; color: #12223a; }
+  .contact .offices address { flex: 1; margin-top: .4rem; font-size: .92rem; font-style: normal; line-height: 1.6; color: #35435a; }
+  .contact .offices a { margin-top: .9rem; padding: .5rem 1rem; border-radius: 99px; background: #eaf1fd; font-size: .85rem; font-weight: 800; color: #002b5e; }
+  .contact .offices a:hover { background: #002b5e; color: #fff; }
+  .contact .tell { margin-top: 1.5rem; padding: .5rem 1.5rem 1.25rem; border: 1px dashed #b9cdf0; border-radius: 1.35rem; background: #f5f8fe; }
+  .contact .tell h2 { margin-top: 1rem; }
+  .contact .enquiry { overflow: hidden; border-radius: 1.6rem; background: #fff; box-shadow: 0 40px 60px -38px rgb(0 43 94 / .65); }
+  .contact .enquiry .card { padding: 0; border: 0 !important; border-radius: 0; background: transparent; box-shadow: none; }
+  .contact .enquiry .card > div:first-child { padding: 1.6rem 1.75rem 1.4rem; border-bottom: 5px solid #e65c00; background: radial-gradient(circle at 100% 0, rgb(230 92 0 / .35), transparent 45%), linear-gradient(130deg, #002b5e, #0a4ebd); }
+  .contact .enquiry h2 { font-size: 1.7rem; color: #fff; }
+  .contact .enquiry .card > div:first-child p { font-size: .95rem; color: #cfe0ff; }
+  .contact .enquiry form { gap: .9rem .8rem; margin: 0; padding: 1.6rem 1.75rem 1.5rem; }
+  .contact .enquiry .field { border: 2px solid transparent; border-radius: .9rem; background-color: #eef3fc; transition: border-color .2s, background-color .2s; }
+  .contact .enquiry .field:focus { border-color: #0a4ebd; background-color: #fff; }
+  .contact .enquiry .field:user-invalid { border-color: #b3261e; background-color: #fff5f4; }
+  .contact .enquiry .floating div > .label + .field { height: 3.9rem; }
+  .contact .enquiry .floating div > .label + textarea.field { height: 8.5rem; }
+  .contact .enquiry .floating div > .label:has(+ .field) { top: 1.15rem; left: .95rem; }
+  .contact .enquiry .floating div:has(> .field:focus, > .field:not(:placeholder-shown), > select.field) > .label { top: .4rem; }
+  .contact .enquiry button[type=submit] { min-height: 3.6rem; border-radius: .9rem; background: linear-gradient(90deg, #b34700, #e65c00); font-size: 1.1rem; box-shadow: 0 18px 26px -18px rgb(179 71 0 / .9); }
+  .contact .enquiry button[type=submit]:hover { background: linear-gradient(90deg, #8f3900, #c24e00); }
+</style>

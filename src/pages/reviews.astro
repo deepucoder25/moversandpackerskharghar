@@ -3,7 +3,6 @@ import Layout from '../modules/Template/Layout.astro';
 import PageHero from '../modules/Template/PageHero.astro';
 import ReviewList, { type Review } from '../modules/Reviews/ReviewList.astro';
 import Cta from '../modules/Contacts/Cta.astro';
-import ContactAside from '../modules/Contacts/ContactAside.astro';
 import WriteReview from '../modules/Reviews/WriteReview.astro';
 import { need, type PageContent } from '../lib/api';
 import { fillPage } from '../lib/seo';
@@ -17,8 +16,7 @@ const crumbs = [{ name: 'Home', href: '/' }, { name: page.title, href: '/reviews
 ---
 <Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs}>
   <PageHero title={page.title} crumbs={crumbs} intro={page.intro} />
-  <div class="wrap mt-8 grid items-start gap-8 lg:grid-cols-[1fr_20rem]">
-  <div class="min-w-0">
+  <div class="wrap mt-8">
     <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
     {site.googleRating && (
       <p class="text-lg">Google rating: <strong>{site.googleRating} out of 5</strong>{site.googleReviewCount && ` from ${site.googleReviewCount} reviews`}.</p>
@@ -30,8 +28,6 @@ const crumbs = [{ name: 'Home', href: '/' }, { name: page.title, href: '/reviews
     <Fragment set:html={'<!--/if:list--><!--if:empty-->'} />
     <p class="rounded-md border border-dashed border-[#c3d0e2] p-6 text-center">No reviews have been published on this website yet. Be the first to write one.</p>
     <Fragment set:html={'<!--/if:empty-->'} />
-  </div>
-  <ContactAside />
   </div>
   <Cta />
 </Layout>

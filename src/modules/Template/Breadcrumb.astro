@@ -1,0 +1,35 @@
+---
+// The trail above a page heading, on a dark background. Used by PageHero and the home style hero.
+import type { Crumb } from '../../lib/seo';
+interface Props { crumbs: Crumb[]; class?: string }
+const { crumbs, class: extra } = Astro.props;
+---
+<nav aria-label="Breadcrumb" class:list={['trail', extra]}>
+  <ol>
+    {crumbs.map((c, i) => (
+      <li>
+        {i < crumbs.length - 1
+          ? (
+            <a href={c.href} class:list={[i === 0 && 'trail-home']} aria-label={i === 0 ? c.name : undefined}>
+              {i === 0 ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M6 10v10h12V10M10 20v-5h4v5" /></svg> : c.name}
+            </a>
+          )
+          : <span aria-current="page">{c.name}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .trail { display: flex; font-size: .85rem; font-weight: 700; line-height: 1.4; }
+  ol { display: flex; align-items: center; gap: .15rem; min-width: 0; max-width: 100%; margin: 0; padding: .3rem; border: 1px solid rgb(255 255 255 / .2); border-radius: 99px; background: rgb(255 255 255 / .1); list-style: none; }
+  li { display: flex; align-items: center; gap: .15rem; flex: none; }
+  li:last-child { flex: 0 1 auto; min-width: 0; }
+  li + li::before { content: ''; width: .4rem; height: .4rem; margin: 0 .25rem 0 .1rem; border: solid #ff9a4d; border-width: 2px 2px 0 0; transform: rotate(45deg); }
+  a { display: block; padding: .3rem .7rem; border-radius: 99px; color: #dbe7fb; transition: background .2s, color .2s; }
+  a:hover { background: rgb(255 255 255 / .18); color: #fff; }
+  .trail-home { display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; background: #e65c00; color: #fff; }
+  .trail-home:hover { background: #ff7a1f; }
+  svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  span { overflow: hidden; padding: .3rem .85rem; border-radius: 99px; background: #fff; color: #002b5e; white-space: nowrap; text-overflow: ellipsis; }
+</style>

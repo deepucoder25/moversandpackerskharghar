@@ -2,17 +2,17 @@
 import Layout from '../../modules/Template/Layout.astro';
 import PageHero from '../../modules/Template/PageHero.astro';
 import Cta from '../../modules/Contacts/Cta.astro';
-import ContactAside from '../../modules/Contacts/ContactAside.astro';
-import BlogCard, { type Post } from '../../modules/Blog/BlogCard.astro';
 import { absolute, businessLd, fillValues } from '../../lib/seo';
 import { assets } from '../../lib/assets';
 import { site } from '../../config/site';
 import { templatePost } from '../../lib/templates';
+import { getServices } from '../../lib/api';
 
 // A template: the backend fills it for each article, so new posts need no rebuild.
 export const getStaticPaths = () => [{ params: { slug: '__VP_SLUG__' } }];
 
 const api = import.meta.env.PUBLIC_API_URL || '/api/v1';
+const services = await getServices();
 const image = `${api}/media/file/__VP_IMAGE__.webp`;
 const description = '__VP_DESCRIPTION__';
 const crumbs = [{ name: 'Home', href: '/' }, { name: 'Blog', href: '/blog/' }, { name: '__VP_TITLE__', href: '/blog/__VP_SLUG__/' }];
@@ -45,23 +45,53 @@ const fill = Buffer.from(JSON.stringify(fillValues())).toString('base64');
         <Fragment set:html={'<!--/if:image-->'} />
         <div class="prose article-body">__VP_BODY__</div>
       </article>
-      <Fragment set:html={'<!--if:more-->'} />
-        <section class="mt-10">
-          <h2 class="text-2xl">More articles</h2>
-          <ul class="mt-4 grid gap-5 sm:grid-cols-2">
-            <Fragment set:html={'<!--repeat:post-->'} />
-            <li><BlogCard post={templatePost} level="h3" /></li>
-            <Fragment set:html={'<!--/repeat:post-->'} />
-          </ul>
-        </section>
-        <Fragment set:html={'<!--/if:more-->'} />
     </div>
-    <ContactAside />
+    <aside class="grid gap-6 lg:sticky lg:top-24">
+      <Fragment set:html={'<!--if:more-->'} />
+      <section class="side-box" aria-labelledby="recent-title">
+        <h2 id="recent-title">Recent blogs</h2>
+        <ul class="side-posts">
+          <Fragment set:html={'<!--repeat:post-->'} />
+          <li>
+            <Fragment set:html={'<!--if:image-->'} />
+            <img src={`${api}/media/file/${templatePost.image!.replace('.webp', '-480.webp')}`} alt="" width="84" height="64" loading="lazy" />
+            <Fragment set:html={'<!--/if:image-->'} />
+            <span>
+              {/* The link covers the whole row. */}
+              <a href={`/blog/${templatePost.slug}/`}>{templatePost.title}</a>
+              <time datetime={templatePost.published_at}>{templatePost.date_label}</time>
+            </span>
+          </li>
+          <Fragment set:html={'<!--/repeat:post-->'} />
+        </ul>
+      </section>
+      <Fragment set:html={'<!--/if:more-->'} />
+      <nav class="side-box" aria-labelledby="side-services">
+        <h2 id="side-services">Our services</h2>
+        <ul class="side-links">
+          {services.map((item) => <li><a href={`/services/${item.slug}/`}>{item.name}</a></li>)}
+        </ul>
+      </nav>
+    </aside>
   </div>
   <Cta />
 </Layout>
 
 <style is:global>
+  .side-box { overflow: hidden; border: 1px solid #dbe3ee; border-radius: 1.25rem; background: #fff; box-shadow: 0 24px 40px -34px rgb(0 43 94 / .6); }
+  .side-box h2 { margin: 0; padding: .85rem 1.15rem; border-bottom: 4px solid #e65c00; background: #12223a; font-size: 1.05rem; font-weight: 800; color: #fff; }
+  .side-box ul { margin: 0; padding: .4rem .6rem .6rem; list-style: none; }
+  .side-posts li { position: relative; display: flex; gap: .75rem; padding: .7rem .5rem; border-radius: .75rem; }
+  .side-posts li + li { border-top: 1px solid #e8eef8; }
+  .side-posts li:hover { background: #f2f6fe; }
+  .side-posts img { flex: none; width: 5.25rem; height: 4rem; border-radius: .6rem; object-fit: cover; }
+  .side-posts a { display: block; font-size: .9rem; font-weight: 700; line-height: 1.4; color: #12223a; }
+  .side-posts a::after { content: ''; position: absolute; inset: 0; }
+  .side-posts time { display: block; margin-top: .25rem; font-size: .75rem; color: #566379; }
+  .side-links a { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .6rem .55rem; border-radius: .65rem; font-size: .9rem; font-weight: 600; color: #12223a; }
+  .side-links li + li { border-top: 1px solid #e8eef8; }
+  .side-links a::after { content: '›'; font-size: 1.2rem; font-weight: 800; line-height: 1; color: #e65c00; }
+  .side-links a:hover { background: #fff3ea; color: #8f3900; }
   .article-body h2 { margin-top: 1.75rem; padding-left: 0.75rem; border-left: 4px solid #0a4ebd; font-size: 1.3rem; color: #12223a; }
   .article-body ul { padding-left: 0; list-style: none; }
   .article-body ul li { position: relative; padding-left: 1.5rem; }

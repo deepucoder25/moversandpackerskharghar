@@ -10,10 +10,10 @@ DirectoryIndex index.html index.php
   # Addresses of the previous website, sent to their new pages.
   RewriteRule ^(home-shifting|office-relocation|car-transportation|bike-transportation|warehouse-and-storage|domestic-relocation|local-shifting)/?$ /services/$1/ [R=301,L]
   RewriteRule ^our-services/?$ /services/ [R=301,L]
-  RewriteRule ^our-branches/?$ /contact-us/ [R=301,L]
+  RewriteRule ^our-branches/?$ /locations/ [R=301,L]
   RewriteRule ^photo-gallery/?$ /gallery/ [R=301,L]
   RewriteRule ^testimonials/?$ /reviews/ [R=301,L]
-  RewriteRule ^[a-z0-9-]+-kharghar-packers-movers-navi-mumbai/?$ / [R=301,L]
+  RewriteRule ^([a-z0-9-]+-kharghar)-packers-movers-navi-mumbai/?$ /city/$1/ [R=301,L]
   RewriteRule ^home/amp/?$ / [R=301,L]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d

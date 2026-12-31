@@ -1,21 +1,12 @@
 ---
+import Breadcrumb from './Breadcrumb.astro';
 import type { Crumb } from '../../lib/seo';
 interface Props { title: string; crumbs: Crumb[]; intro?: string }
 const { title, crumbs, intro } = Astro.props;
 ---
 <div class="phero">
   <div class="wrap py-10 sm:py-14">
-    <nav aria-label="Breadcrumb" class="text-sm text-[#b9cff5]">
-      <ol class="flex flex-wrap gap-x-2">
-        {crumbs.map((c, i) => (
-          <li class="flex gap-2">
-            {i < crumbs.length - 1
-              ? <><a class="hover:text-white hover:underline" href={c.href}>{c.name}</a><span aria-hidden="true">/</span></>
-              : <span aria-current="page" class="text-peach">{c.name}</span>}
-          </li>
-        ))}
-      </ol>
-    </nav>
+    <Breadcrumb crumbs={crumbs} />
     <h1 class="display mt-4 max-w-4xl text-[2.75rem] text-white sm:text-6xl">{title}</h1>
     {intro && <div class="hero-intro mt-4 max-w-3xl text-lg text-[#dbe7fb]" set:html={intro} />}
   </div>
