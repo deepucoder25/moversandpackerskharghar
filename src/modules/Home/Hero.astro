@@ -3,11 +3,13 @@ import Breadcrumb from '../Template/Breadcrumb.astro';
 import Mover from './Mover.astro';
 import BookingForm from '../Contacts/BookingForm.astro';
 import { site, whatsappLink } from '../../config/site';
+import { getServices } from '../../lib/api';
 
 import type { Crumb } from '../../lib/seo';
 
 // The area pages use the same hero with their own words: the highlighted place, the small label and the page path.
 interface Props { title: string; intro?: string; place?: string; label?: string; crumbs?: Crumb[] }
+const services = (await getServices()).map((s) => [s.name, `/services/${s.slug}/`]);
 const { title, intro, place = site.homeCity, label = 'Kharghar, Navi Mumbai', crumbs = [] } = Astro.props;
 const [lead, tail] = title.includes(place) ? title.split(place) : [title, undefined];
 // Two rows: the words before "in" on the first, "in <city>" on the second.
@@ -25,6 +27,14 @@ const [, first = '', joiner = lead] = lead.match(/^(.*?)\s*\b(in\s+)$/) ?? [];
       <path d="M0 60V26C240 58 480 60 720 44S1200 0 1440 20v40z" fill="#fff" />
     </svg>
   </div>
+
+  {/* Service names that travel along the bottom curve, from right to left. */}
+  <svg class="hx-names" role="navigation" aria-label="Services" data-services={JSON.stringify(services)}>
+    <path id="hx-names-path" fill="none" />
+    {/* An unseen wide strip, so the pointer is noticed between the names too. */}
+    <path class="hx-hit" fill="none" />
+    <text><textPath href="#hx-names-path"></textPath></text>
+  </svg>
 
   <div class="wrap relative z-10 grid items-center gap-8 pt-10 pb-20 lg:grid-cols-[1fr_30rem] lg:gap-16 lg:pt-10 lg:pb-20">
     <div class="hx-copy text-white">
@@ -49,7 +59,117 @@ const [, first = '', joiner = lead] = lead.match(/^(.*?)\s*\b(in\s+)$/) ?? [];
   </div>
 </section>
 
+<script>
+  // The path is drawn in real pixels, so the letters keep their shape at any screen width.
+  let frame = 0;
+  let resize: ResizeObserver | undefined;
+  let listening: AbortController | undefined;
+  document.addEventListener('astro:page-load', setup);
+  setup();
+
+  function setup() {
+    cancelAnimationFrame(frame);
+    resize?.disconnect();
+    listening?.abort();
+    const svg = document.querySelector<SVGSVGElement>('.hx-names');
+    const path = svg?.querySelector('path');
+    const run = svg?.querySelector('textPath');
+    const services: [string, string][] = JSON.parse(svg?.dataset.services ?? '[]');
+    if (!svg || !path || !run || !services.length) return;
+
+    const make = <K extends keyof SVGElementTagNameMap>(tag: K, text: string) => {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      el.textContent = text;
+      return el;
+    };
+    // One round of links. Only the first round can be reached with the keyboard or a screen reader.
+    const add = (first: boolean) => services.forEach(([name, href]) => {
+      const link = make('a', name);
+      link.setAttribute('href', href);
+      if (!first) {
+        link.setAttribute('tabindex', '-1');
+        link.setAttribute('aria-hidden', 'true');
+      }
+      run.append(link, make('tspan', '\u00a0\u00a0\u2022\u00a0\u00a0'));
+    });
+    let held = false;
+    let offset = 0;
+    let last = 0;
+    let unit = 0;
+    // The names stop while the pointer or keyboard is on them. They can then be moved by dragging or with the wheel.
+    listening = new AbortController();
+    const { signal } = listening;
+    for (const [on, value] of [['pointerover', true], ['pointerout', false], ['focusin', true], ['focusout', false]] as const) {
+      svg.addEventListener(on, () => (held = value), { signal });
+    }
+    const shift = (to: number) => {
+      if (unit) offset = ((to % unit) + unit) % unit;
+    };
+    let from: { x: number; offset: number } | undefined;
+    let dragged = false;
+    svg.addEventListener('pointerdown', (e) => {
+      from = { x: e.clientX, offset };
+      dragged = false;
+    }, { signal });
+    window.addEventListener('pointermove', (e) => {
+      if (!from) return;
+      const by = e.clientX - from.x;
+      if (Math.abs(by) > 5) dragged = true;
+      if (dragged) shift(from.offset - by);
+    }, { signal });
+    for (const end of ['pointerup', 'pointercancel']) window.addEventListener(end, () => (from = undefined), { signal });
+    // Letting go after a drag must not open the link under the pointer.
+    svg.addEventListener('click', (e) => {
+      if (!dragged) return;
+      e.preventDefault();
+      e.stopPropagation();
+    }, { capture: true, signal });
+    svg.addEventListener('dragstart', (e) => e.preventDefault(), { signal });
+    svg.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      shift(offset + (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * 0.6);
+    }, { passive: false, signal });
+    const draw = () => {
+      const w = svg.clientWidth;
+      if (!w) return;
+      // The same shape as the white curve below, lifted a little so the words sit on it.
+      const x = (v: number) => (v * w) / 1440;
+      const y = (v: number) => svg.clientHeight - 52 + (v * 52) / 60 - 11;
+      const d = `M0 ${y(26)}C${x(240)} ${y(58)} ${x(480)} ${y(60)} ${x(720)} ${y(44)}S${x(1200)} ${y(0)} ${w} ${y(20)}`;
+      svg.querySelectorAll('path').forEach((p) => p.setAttribute('d', d));
+      run.textContent = '';
+      add(true);
+      unit = run.getComputedTextLength();
+      if (unit) for (let i = Math.ceil(w / unit) + 1; i > 0; i--) add(false);
+    };
+    resize = new ResizeObserver(draw);
+    resize.observe(svg);
+    document.fonts.ready.then(draw);
+    draw();
+
+    // With reduced motion the names stay still until someone moves them.
+    const speed = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.05;
+    const move = (time: number) => {
+      if (unit) {
+        if (!held && !from && last) shift(offset + (time - last) * speed);
+        run.setAttribute('startOffset', String(-offset));
+      }
+      last = time;
+      frame = requestAnimationFrame(move);
+    };
+    frame = requestAnimationFrame(move);
+  }
+</script>
+
 <style is:global>
+  .hx-names { position: absolute; left: 0; bottom: 0; z-index: 20; width: 100%; height: 6rem; pointer-events: none; }
+  .hx-names text { font-size: 1rem; font-weight: 800; letter-spacing: .04em; fill: #fff; }
+  .hx-names { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .hx-hit { stroke: transparent; stroke-width: 36; pointer-events: stroke; cursor: grab; }
+  .hx-hit:active { cursor: grabbing; }
+  .hx-names a { pointer-events: auto; cursor: pointer; }
+  .hx-names a:hover, .hx-names a:focus-visible { fill: #ffb066; text-decoration: underline; }
+  @media (max-width: 40rem) { .hx-names text { font-size: .85rem; } }
   .hx { position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(38rem 30rem at 78% 38%, rgb(74 139 245 / .5), transparent 70%), radial-gradient(30rem 22rem at 6% 108%, rgb(230 92 0 / .2), transparent 70%), linear-gradient(135deg, #001c40 0%, #023579 52%, #0a4ebd 100%); }
   .hx-bg { position: absolute; inset: 0; pointer-events: none; }
   .hx-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
