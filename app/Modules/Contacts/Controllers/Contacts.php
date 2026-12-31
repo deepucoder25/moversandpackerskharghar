@@ -13,7 +13,7 @@ class Contacts extends Api
     /** Which form an enquiry came from. A new form on the website needs its name added here. */
     private const SOURCES = ['home', 'service', 'contact', 'other'];
     private const COLUMNS = ['reference', 'created_at', 'name', 'phone', 'email', 'service_type', 'preferred_date',
-        'requirements', 'source', 'status', 'updated_at'];
+        'move_from', 'move_to', 'requirements', 'source', 'status', 'updated_at'];
 
     protected array $actionRoles = [
         'index' => ['operations'], 'export' => ['operations'], 'show' => ['operations'], 'update' => ['operations'], 'note' => ['operations'],
@@ -32,6 +32,8 @@ class Contacts extends Api
         $row = [
             'service_type' => $in->text('serviceType', 0, 80, false),
             'preferred_date' => $in->match('preferredDate', '/^\d{4}-\d{2}-\d{2}$/', false, 'Preferred date must be a date'),
+            'move_from' => $in->text('moveFrom', 0, 120, false),
+            'move_to' => $in->text('moveTo', 0, 120, false),
             'requirements' => $in->text('requirements', 0, 1500, false),
         ];
         $source = $in->choice('source', self::SOURCES);
@@ -59,8 +61,8 @@ class Contacts extends Api
         return $db->tx(static function () use ($db, $row, $name, $phone, $email, $source): array {
             $recent = $db->get(
                 "SELECT reference FROM bookings WHERE phone = ? AND IFNULL(service_type,'') = ? AND IFNULL(preferred_date,'') = ?
-                 AND IFNULL(requirements,'') = ? AND created_at > ?",
-                $phone, $row['service_type'] ?? '', $row['preferred_date'] ?? '', $row['requirements'] ?? '',
+                 AND IFNULL(requirements,'') = ? AND IFNULL(move_from,'') = ? AND IFNULL(move_to,'') = ? AND created_at > ?",
+                $phone, $row['service_type'] ?? '', $row['preferred_date'] ?? '', $row['requirements'] ?? '', $row['move_from'] ?? '', $row['move_to'] ?? '',
                 Vp::now(-120),
             );
             if ($recent) {

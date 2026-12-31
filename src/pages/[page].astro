@@ -21,6 +21,13 @@ const schema = [...(page.key === 'about-us' ? [businessLd(Astro.site)] : []), ..
 <Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} schema={schema}>
   <PageHero title={page.title} crumbs={crumbs} intro={page.intro} />
   {stages.length > 0 && <div class="wrap mt-8"><StageTimeline stages={stages} /></div>}
-  <div class="wrap mt-4"><Content page={rest} /></div>
+  <div class:list={['wrap mt-4', page.key === 'locations' && 'branches']}><Content page={rest} /></div>
   <Cta />
 </Layout>
+
+<style is:global>
+  /* The branch list as boxes. */
+  .branches .prose li::before { display: none; }
+  .branches .prose ul { max-width: none; display: grid; gap: .75rem; padding: 0; list-style: none; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+  .branches .prose li { margin: 0; padding: .85rem 1rem; border: 1px solid #d9e1ee; border-left: 3px solid #e65c00; border-radius: .75rem; font-weight: 600; color: #12223a; }
+</style>

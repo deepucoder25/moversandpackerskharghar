@@ -62,9 +62,16 @@ if (! $isApi && ($method === 'GET' || $method === 'HEAD')) {
         header('Cache-Control: ' . (str_starts_with($path, '/_astro/') || str_starts_with($path, '/api/')
             ? 'public, max-age=31536000, immutable'
             : (str_starts_with($type, 'text/html') ? 'public, max-age=0, must-revalidate' : 'public, max-age=86400')));
-        header('Content-Length: ' . filesize($file));
+        $body = null;
+        if (preg_match('#^(text/|application/(json|xml))#', $type) && function_exists('gzencode')
+            && str_contains($_SERVER['HTTP_ACCEPT_ENCODING'] ?? '', 'gzip')) {
+            $body = gzencode((string) file_get_contents($file), 6);
+            header('Content-Encoding: gzip');
+            header('Vary: Accept-Encoding');
+        }
+        header('Content-Length: ' . ($body === null ? filesize($file) : strlen($body)));
         if ($method === 'GET') {
-            readfile($file);
+            $body === null ? readfile($file) : print $body;
         }
         exit;
     }

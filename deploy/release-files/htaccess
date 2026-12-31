@@ -7,9 +7,32 @@ DirectoryIndex index.html index.php
   RewriteCond %{HTTP:Authorization} .
   RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
   RewriteRule ^site-app(/|$) - [F]
+  # Addresses of the previous website, sent to their new pages.
+  RewriteRule ^(home-shifting|office-relocation|car-transportation|bike-transportation|warehouse-and-storage|domestic-relocation|local-shifting)/?$ /services/$1/ [R=301,L]
+  RewriteRule ^our-services/?$ /services/ [R=301,L]
+  RewriteRule ^our-branches/?$ /contact-us/ [R=301,L]
+  RewriteRule ^photo-gallery/?$ /gallery/ [R=301,L]
+  RewriteRule ^testimonials/?$ /reviews/ [R=301,L]
+  RewriteRule ^[a-z0-9-]+-kharghar-packers-movers-navi-mumbai/?$ / [R=301,L]
+  RewriteRule ^home/amp/?$ / [R=301,L]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^ index.php [L]
+</IfModule>
+
+# Compress text, and let browsers keep files whose name changes with their content.
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json application/xml text/plain
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 month"
+  ExpiresByType image/png "access plus 1 month"
 </IfModule>
 
 <IfModule mod_headers.c>

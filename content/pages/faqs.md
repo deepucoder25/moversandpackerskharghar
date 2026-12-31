@@ -1,31 +1,39 @@
 title: Frequently Asked Questions
-metaTitle: FAQs | {{company}}
-metaDescription: Answers to common questions about booking, prices, payment and support at {{company}}. Call {{phone}} for anything else.
+metaTitle: Shifting FAQs, Kharghar | {{company}}
+metaDescription: Answers about charges, booking, insurance, society NOC and vehicle transport. Call {{phone}} for anything else.
 ---
-Answers to the questions we hear most often. Anything else? Call {{phone}}.
+Answers to common shifting questions. For anything else, call {{phone}}.
 
 ## FAQ
 
-### How do I book?
+### How do I get a quote?
 
-Call {{phone}}, message on WhatsApp or send the enquiry form. We reply the same working day.
+Call, WhatsApp or send the form with both addresses, the date and the size of your home.
 
-### How are prices decided?
+### How are charges decided?
 
-Write how you price your work here.
+By the volume of goods, distance, floors, lift access, packing material and extra work such as AC removal.
 
-### Do I need to pay an advance?
+### Are there charges beyond the quote?
 
-Write your payment terms here.
+Ask for a written list of what is covered. Extra goods, extra floors or services added on the day can change the total.
+
+### Is transit insurance available?
+
+Yes. Get the cover, premium and claim steps in writing before loading.
+
+### Do I need a society NOC?
+
+Many societies in Kharghar ask for one. Check with your secretary a week ahead.
+
+### Which items will you not carry?
+
+Gas cylinders, fuel, chemicals and other flammable goods. Keep cash, jewellery and documents with you.
+
+### What if something is damaged?
+
+Note it on the delivery copy, take photos and tell us the same day. Insurance claims usually have a time limit.
 
 ### Which areas do you cover?
 
-We are based in {{city}}. List the areas you serve here.
-
-### What if I am not happy with the work?
-
-Write your complaint and correction process here.
-
-### Can I cancel?
-
-Write your cancellation terms here.
+All sectors of Kharghar, the rest of Navi Mumbai and moves to other cities and states.

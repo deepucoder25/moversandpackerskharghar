@@ -1,6 +1,94 @@
 ---
-import ServiceList from '../Services/ServiceList.astro';
+import { getServices } from '../../lib/api';
+import { site } from '../../config/site';
+import ServiceArt from './ServiceArt.astro';
+const services = await getServices();
 ---
-<section class="wrap mt-12">
-  <ServiceList featured limit={4} heading="Our services" />
+<section class="svx py-20 lg:py-24" aria-labelledby="services-title">
+  <div class="wrap">
+    <div class="mx-auto max-w-2xl text-center">
+      <p class="kicker">What we move</p>
+      <h2 id="services-title" class="section-title">Shifting services from Kharghar</h2>
+      <p class="mt-3">Pick the job you need. A home, a car and storage can all go in one enquiry.</p>
+    </div>
+    <ul class="svx-grid mt-10 grid grid-cols-2 gap-3 sm:mt-12 sm:gap-5 lg:grid-cols-4">
+      {services.map((s) => (
+        <li>
+          <a class="svx-box" href={`/services/${s.slug}/`}>
+            <span class="svx-art"><ServiceArt slug={s.slug} /></span>
+            <span class="svx-name">{s.name}</span>
+            <span class="svx-text">{s.summary}</span>
+            <span class="svx-more">View details <span aria-hidden="true">→</span></span>
+          </a>
+        </li>
+      ))}
+      <li>
+        <a class="svx-box svx-ask" href="/contact-us/" data-quote>
+          <span class="svx-art"><ServiceArt slug="ask" /></span>
+          <span class="svx-name">Not sure which one you need?</span>
+          <span class="svx-text">Send us both addresses and the date. We will suggest the right option.</span>
+          <span class="svx-more">Ask us <span aria-hidden="true">→</span></span>
+        </a>
+      </li>
+    </ul>
+    {site.phone && <p class="mt-10 text-center font-semibold text-navy">Prefer to talk? Call <a class="text-brand-600 underline underline-offset-4" href={`tel:${site.phoneIntl}`}>{site.phone}</a></p>}
+  </div>
 </section>
+
+<style is:global>
+  .svx { background: #f5f8ff; }
+  .svx-box { display: flex; flex-direction: column; align-items: center; height: 100%; padding: .75rem .75rem 1.4rem; text-align: center; background: #fff; border: 1px solid #dfe7f5; border-radius: 1.25rem; transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease; }
+  .svx-box:hover { transform: translateY(-4px); border-color: #0a4ebd; box-shadow: 0 22px 34px -24px rgb(10 78 189 / .45); }
+  .svx-art { display: grid; place-items: center; width: 100%; height: 9rem; border-radius: .85rem; background: #eef4fe; transition: background-color .25s ease; }
+  .svx-box:hover .svx-art { background: #fff1e2; }
+  .svx-art .sart { width: 8.5rem; height: auto; transition: transform .35s ease; }
+  .svx-box:hover .sart { transform: scale(1.08); }
+  .svx-name { margin-top: 1.15rem; padding-inline: .5rem; font-size: 1.1rem; font-weight: 800; line-height: 1.3; color: #12223a; }
+  .svx-text { margin-top: .45rem; padding-inline: .5rem; font-size: .9rem; line-height: 1.6; color: #5b6b85; }
+  .svx-more { margin-top: auto; padding-top: 1rem; font-size: .88rem; font-weight: 700; color: #0a4ebd; }
+  .svx-ask { border-color: #ffcc99; }
+  .svx-ask .svx-art { background: #fff1e2; }
+  .svx-ask .svx-more { color: #b34700; }
+
+  /* Finishing: soft depth, a brand line on top and a little movement. */
+  .svx { background: radial-gradient(36rem 22rem at 0% 0%, rgb(10 78 189 / .09), transparent 70%), radial-gradient(32rem 22rem at 100% 100%, rgb(230 92 0 / .1), transparent 70%), #f5f8ff; }
+  .svx-box { position: relative; overflow: hidden; border-color: transparent; box-shadow: 0 20px 36px -28px rgb(0 43 94 / .35); }
+  .svx-box::before { content: ''; position: absolute; inset: 0 0 auto; height: 4px; background: linear-gradient(90deg, #0a4ebd, #e65c00); transform: scaleX(0); transform-origin: left; transition: transform .35s ease; }
+  .svx-box:hover { transform: translateY(-8px); border-color: #c9d8f5; box-shadow: 0 32px 46px -28px rgb(10 78 189 / .5); }
+  .svx-box:hover::before { transform: scaleX(1); }
+  .svx-art { position: relative; isolation: isolate; overflow: hidden; height: 10rem; background: linear-gradient(160deg, #f3f8ff, #dfeafd); }
+  .svx-art::before { content: ''; position: absolute; z-index: -1; inset: 0; background: radial-gradient(rgb(10 78 189 / .16) 1.2px, transparent 1.3px) 0 0 / 14px 14px; -webkit-mask-image: linear-gradient(200deg, #000, transparent 65%); mask-image: linear-gradient(200deg, #000, transparent 65%); }
+  .svx-art::after { content: ''; position: absolute; z-index: -1; width: 7rem; height: 7rem; border-radius: 999px; background: #fff; box-shadow: 0 0 0 .8rem rgb(255 255 255 / .45); transition: transform .35s ease; }
+  .svx-box:hover .svx-art { background: linear-gradient(160deg, #fff6ec, #ffe3c6); }
+  .svx-box:hover .svx-art::after { transform: scale(1.12); }
+  .svx-art .sart { width: 9.5rem; }
+  .svx-box:hover .sart { transform: scale(1.09) translateY(-3px); }
+  .svx-name { transition: color .25s ease; }
+  .svx-box:hover .svx-name { color: #0a4ebd; }
+  .svx-more { display: inline-flex; align-items: center; gap: .4rem; margin-top: auto; padding: .5rem 1.1rem; border-radius: 999px; background: #eef4fe; transition: background-color .25s ease, color .25s ease; }
+  .svx-text { margin-bottom: 1.1rem; }
+  .svx-box:hover .svx-more { background: #0a4ebd; color: #fff; }
+  .svx-more span { transition: transform .25s ease; }
+  .svx-box:hover .svx-more span { transform: translateX(3px); }
+  .svx-ask { background: linear-gradient(170deg, #fff, #fff4e8); border-color: #ffd9b3; }
+  .svx-ask .svx-art { background: linear-gradient(160deg, #fff6ec, #ffe3c6); }
+  .svx-ask .svx-more { background: #b34700; color: #fff; }
+  .svx-ask:hover .svx-more { background: #8f3800; }
+  @media (prefers-reduced-motion: no-preference) {
+    .svx-art .sart { animation: svx-float 4.5s ease-in-out infinite; }
+    .svx-grid > li:nth-child(even) .sart { animation-delay: -2.2s; }
+  }
+  @keyframes svx-float { 50% { translate: 0 -5px; } }
+  .svx-grid > li { min-width: 0; }
+  .svx-art .sart { max-width: 92%; }
+  /* Phones: two boxes in a row, with everything a size smaller. */
+  @media (max-width: 39.99rem) {
+    .svx-box { padding: .45rem .45rem .9rem; border-radius: 1rem; }
+    .svx-art { height: 6.5rem; }
+    .svx-art::after { width: 4.5rem; height: 4.5rem; box-shadow: 0 0 0 .5rem rgb(255 255 255 / .45); }
+    .svx-art .sart { width: 6.25rem; }
+    .svx-name { margin-top: .75rem; padding-inline: .15rem; font-size: .92rem; }
+    .svx-text { margin-bottom: .75rem; padding-inline: .15rem; font-size: .78rem; line-height: 1.5; }
+    .svx-more { gap: .25rem; padding: .4rem .75rem; font-size: .76rem; }
+  }
+</style>

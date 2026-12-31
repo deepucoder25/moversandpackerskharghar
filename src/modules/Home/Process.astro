@@ -1,99 +1,132 @@
 ---
-// The four steps of working with the business, shown on the home page. Change the text to suit;
-// /how-it-works/ (content/pages/how-it-works.md) has the full story.
+// The five steps of a move, on a winding road. /how-it-works/ has the full story.
 const steps = [
-  { title: 'Share your details', text: 'Call, message or send the form. Tell us what you need and when.', note: 'Any photos, documents or examples help' },
-  { title: 'Proposal and booking', text: 'We send a clear proposal with what is included and the price, then fix a date.', note: 'Ask about payment stages and terms' },
-  { title: 'We get to work', text: 'Our team does the work and keeps you updated at every stage.', note: 'One person to contact throughout' },
-  { title: 'Delivery and support', text: 'We hand over the finished work and stay available for questions afterwards.', note: 'Check everything before you sign off' },
+  { title: 'Request a quote', text: 'Call, WhatsApp or send the form with both addresses and your date.', icon: 'M9 4h6v3H9zM9 5.5H5V21h14V5.5h-4M8 12l1.5 1.5L12 11M14 12.5h2M8 17h8' },
+  { title: 'Discuss your move', text: 'We ask what has to go, then give you the price in writing.', icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c0-4 3.6-6 8-6s8 2 8 6M7 8a5 5 0 0 1 10 0M17 8v3h-3' },
+  { title: 'Packing', text: 'The crew wraps, packs and labels your things and notes them on a list.', icon: 'M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9M7.5 5.2l9 4.6' },
+  { title: 'Transport', text: 'Goods are loaded and driven to the new address on the agreed date.', icon: 'M2 6h11v10H2zM13 9h5l3 4v3h-8M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z' },
+  { title: 'Unloading and set up', text: 'We unload and place your things. Count the cartons before you sign.', icon: 'M3 11 12 3l9 8M5 9.5V21h14V9.5M12 18s-4-2.3-4-5a2.2 2.2 0 0 1 4-1.2 2.2 2.2 0 0 1 4 1.2c0 2.7-4 5-4 5Z' },
 ];
-const ink = '#0a1a30', amber = '#f0a30a', blue = '#174f94';
+const road = 'M0 70C40 70 60 30 100 30S160 70 200 70 260 110 300 110 360 70 400 70 460 30 500 30 560 70 600 70 660 110 700 110 760 70 800 70 860 30 900 30 960 70 1000 70';
 ---
-<section class="mt-14 bg-sand py-12 sm:mt-20 lg:py-16" aria-labelledby="process-title">
+<section class="pr" aria-labelledby="process-title">
   <div class="wrap">
-    <div class="flex flex-wrap items-end justify-between gap-4">
-      <h2 id="process-title" class="section-title">How it works</h2>
-      <a class="text-sm font-semibold text-brand-600 underline underline-offset-4" href="/how-it-works/">Every stage in detail →</a>
-    </div>
-
-    <ol class="process mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6" data-process>
-      {steps.map((step, i) => (
-        <li class="step relative flex flex-col">
-          {i < steps.length - 1 && <span class="link absolute top-6 left-1/2 hidden h-0.5 w-[calc(100%+1.5rem)] lg:block" aria-hidden="true"><span class="fillbar block h-full w-full"></span></span>}
-          <span class="num relative z-10 mx-auto flex size-12 items-center justify-center rounded-full text-base font-extrabold ring-8 ring-sand" aria-hidden="true">{i + 1}</span>
-          <div class="card-step mt-5 flex-1 rounded-xl border border-line bg-white p-4 text-center">
-            <div class="art relative h-36 overflow-hidden rounded-lg bg-[#f4f6fa]" aria-hidden="true">
-              {i === 0 && (
-                <svg viewBox="0 0 200 144" class="size-full" fill="none" stroke={ink} stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="62" y="16" width="76" height="112" rx="12" fill="#fff" />
-                  <path d="M92 24h16" />
-                  <g class="msg m1"><rect x="72" y="40" width="46" height="16" rx="7" fill={blue} stroke="none" /></g>
-                  <g class="msg m2"><rect x="82" y="62" width="46" height="16" rx="7" fill={amber} stroke="none" /></g>
-                  <g class="msg m3"><rect x="72" y="84" width="34" height="16" rx="7" fill={blue} stroke="none" /></g>
-                  <circle cx="106" cy="114" r="4" stroke="none" fill="#c9d1de" />
-                </svg>
-              )}
-              {i === 1 && (
-                <svg viewBox="0 0 200 144" class="size-full" fill="none" stroke={ink} stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="56" y="14" width="88" height="116" rx="8" fill="#fff" />
-                  <path d="M72 38h40M72 56h56M72 72h56" />
-                  <circle cx="132" cy="108" r="22" fill={amber} stroke="none" />
-                  <path class="tick" d="M121 108l8 8 14-16" stroke="#fff" stroke-width="5" />
-                </svg>
-              )}
-              {i === 2 && (
-                <svg viewBox="0 0 200 144" class="size-full" fill="none" stroke={ink} stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M20 124h160" stroke="#c9d1de" />
-                  <g class="box b1"><path d="M30 124V92h44v32zM30 92l22-12 22 12" fill="#fff" /><path d="M52 80v44" stroke={amber} /></g>
-                  <g class="box b2"><path d="M80 124V84h48v40zM80 84l24-12 24 12" fill="#fff" /><path d="M104 72v52" stroke={amber} /></g>
-                  <g class="box b3"><path d="M134 124V100h40v24zM134 100l20-10 20 10" fill="#fff" /><path d="M154 90v34" stroke={amber} /></g>
-                </svg>
-              )}
-              {i === 3 && (
-                <svg viewBox="0 0 200 144" class="size-full" fill="none" stroke={ink} stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M10 112h180" stroke="#c9d1de" stroke-dasharray="8 8" class="road" />
-                  <g class="drive">
-                    <g class="jolt">
-                      <rect x="34" y="62" width="82" height="40" rx="3" fill="#fff" />
-                      <path d="M116 102V72h26l16 18v12z" fill={blue} />
-                      <path d="M128 78h10l8 12h-18z" fill="#fff" />
-                      <path d="M46 78h36" stroke={amber} />
-                      <circle cx="56" cy="104" r="9" fill={ink} /><circle cx="140" cy="104" r="9" fill={ink} />
-                    </g>
-                  </g>
-                </svg>
-              )}
+    <header class="mx-auto max-w-2xl text-center">
+      <p class="kicker">Five steps</p>
+      <h2 id="process-title" class="section-title">How your move works</h2>
+    </header>
+    <div class="pr-stage">
+      <svg class="pr-road" viewBox="0 0 1000 140" preserveAspectRatio="none" aria-hidden="true">
+        <path d={road} class="pr-tar" /><path d={road} class="pr-mark" />
+      </svg>
+      <ol class="pr-list">
+        {steps.map((s, i) => (
+          <li>
+            <span class="pr-pin" aria-hidden="true"><b>{String(i + 1).padStart(2, '0')}</b></span>
+            <span class="pr-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d={s.icon} /></svg>
+            </span>
+            <div class="pr-body">
+              <h3><span class="sr-only">Step {i + 1}: </span>{s.title}</h3>
+              <p>{s.text}</p>
             </div>
-            <h3 class="mt-4 text-lg leading-snug text-navy"><span class="sr-only">Step {i + 1}: </span>{step.title}</h3>
-            <p class="mt-2 text-sm leading-relaxed text-ink-500">{step.text}</p>
-            <p class="mt-3 text-[0.8125rem] leading-snug text-ink"><span class="font-bold">Keep in mind:</span> {step.note}</p>
-          </div>
-        </li>
-      ))}
-    </ol>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <p class="mt-10 text-center"><a class="btn btn-dark px-6" href="/how-it-works/">Every stage in detail</a></p>
   </div>
 </section>
 
-<style>
-  .link { background: #f0a30a; }
-  .num { background: #0a1a30; color: #fff; }
-  .card-step { transition: transform .3s ease, box-shadow .3s ease; }
-  .card-step:hover { transform: translateY(-4px); box-shadow: 0 22px 36px -24px rgb(10 26 48 / .45); }
-  /* All four pictures play together and repeat; with reduced motion they stay as drawn. */
-  @media (prefers-reduced-motion: no-preference) {
-    .msg { animation: pop 6s ease-out infinite both; }
-    .m2 { animation-delay: .5s; } .m3 { animation-delay: 1s; }
-    .box { animation: drop 6s cubic-bezier(.3, 1.4, .5, 1) infinite both; }
-    .b2 { animation-delay: .5s; } .b3 { animation-delay: 1s; }
-    .tick { stroke-dasharray: 40; animation: draw 6s ease-out infinite both; }
-    .drive { animation: drive 6s ease-in-out infinite both; }
-    .jolt { animation: bump .35s ease-in-out infinite; }
-    .road { animation: road .6s linear infinite; }
+<style is:global>
+  .pr { padding: 5rem 0; background: #f5f8ff; }
+  .pr-stage { position: relative; margin-top: 2.5rem; }
+  .pr-road { display: none; }
+  .pr-list { display: grid; gap: 1.5rem; margin: 0; padding: 0; list-style: none; }
+  /* Each step takes its colour from --c. */
+  .pr-list li { --c: #0a4ebd; position: relative; display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; align-items: start; }
+  .pr-list li:nth-child(even) { --c: #b34700; }
+  .pr-list li:nth-child(5) { --c: #002b5e; }
+  /* Map pin: a circle with one sharp corner, turned to point down. */
+  .pr-pin { grid-row: span 2; display: grid; place-items: center; width: 3.75rem; height: 3.75rem; border-radius: 50% 50% 0 50%; rotate: 45deg; background: var(--c); box-shadow: 0 14px 22px -12px var(--c); }
+  .pr-pin b { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 999px; background: #fff; color: var(--c); font-size: 1rem; font-weight: 800; rotate: -45deg; }
+  .pr-icon { display: none; }
+  .pr-body h3 { font-size: 1.1rem; font-weight: 800; color: var(--c); }
+  .pr-body p { margin-top: .3rem; font-size: .92rem; line-height: 1.65; color: #46566f; }
+
+  @media (min-width: 64rem) {
+    .pr-road { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 8.75rem; overflow: visible; }
+    .pr-road path { fill: none; vector-effect: non-scaling-stroke; }
+    .pr-tar { stroke: #12223a; stroke-width: 26px; }
+    .pr-mark { stroke: #fff; stroke-width: 2.5px; stroke-dasharray: 10 9; }
+    .pr-list { position: relative; grid-template-columns: repeat(5, 1fr); gap: 0; }
+    .pr-list li { display: flex; flex-direction: column; align-items: center; text-align: center; padding-inline: 1rem; }
+    .pr-list li + li .pr-body { border-left: 1px solid #d5e0f3; }
+    /* Pins follow the bends of the road. */
+    .pr-pin { grid-row: auto; width: 4.75rem; height: 4.75rem; transition: translate .3s ease; }
+    .pr-pin b { width: 3.3rem; height: 3.3rem; font-size: 1.3rem; }
+    .pr-list li:nth-child(odd) .pr-pin { margin-top: -.9rem; margin-bottom: 3.9rem; }
+    .pr-list li:nth-child(even) .pr-pin { margin-top: 1.6rem; margin-bottom: 1.4rem; }
+    .pr-list li:hover .pr-pin { translate: 0 -6px; }
+    .pr-icon { display: grid; place-items: center; width: 6rem; height: 6rem; border-radius: 999px; background: #fff; color: var(--c); border: 1px solid #e0e8f6; box-shadow: 0 22px 32px -22px rgb(0 43 94 / .55); }
+    .pr-icon svg { width: 3rem; height: 3rem; }
+    .pr-body { align-self: stretch; margin: 1.25rem -1rem 0; padding: 0 1rem; }
   }
-  @keyframes pop { 0% { opacity: 0; transform: translateY(8px) scale(.85); } 8%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; } }
-  @keyframes drop { 0% { opacity: 0; transform: translateY(-26px); } 10%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; } }
-  @keyframes draw { 0%, 10% { stroke-dashoffset: 40; } 25%, 92% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 40; } }
-  @keyframes drive { 0% { transform: translateX(-120px); } 40%, 85% { transform: translateX(0); } 100% { transform: translateX(120px); } }
-  @keyframes bump { 50% { transform: translateY(-1.5px); } }
-  @keyframes road { to { stroke-dashoffset: -16; } }
+
+  /* Finishing: colour, depth and a little movement. */
+  .pr { background: radial-gradient(34rem 22rem at 8% 100%, rgb(10 78 189 / .09), transparent 70%), radial-gradient(34rem 22rem at 92% 0%, rgb(230 92 0 / .1), transparent 70%), #f5f8ff; }
+  .pr-list li { --c2: #2f7bea; }
+  .pr-list li:nth-child(even) { --c2: #e65c00; }
+  .pr-list li:nth-child(5) { --c2: #0a4ebd; }
+  .pr-pin { background: linear-gradient(315deg, var(--c2), var(--c)); }
+  @media (min-width: 64rem) {
+    .pr-road { filter: drop-shadow(0 14px 10px rgb(0 28 64 / .22)); }
+    .pr-tar { stroke: #1a2c4d; stroke-width: 30px; }
+    .pr-mark { stroke: #ffcc99; stroke-width: 3px; }
+    .pr-pin { position: relative; }
+    .pr-icon { position: relative; color: #fff; border: 6px solid #fff; background: linear-gradient(145deg, var(--c2), var(--c)); box-shadow: 0 22px 30px -18px var(--c); transition: translate .3s ease, scale .3s ease; }
+    .pr-icon::after { content: ""; position: absolute; inset: -14px; border-radius: 999px; border: 2px dashed var(--c2); opacity: .45; }
+    .pr-icon svg { width: 2.75rem; height: 2.75rem; }
+    .pr-list li:hover .pr-icon { scale: 1.07; }
+    .pr-list { column-gap: .9rem; }
+    .pr-list li { padding-inline: 0; }
+    .pr-list li + li .pr-body { border-left: 0; }
+    .pr-body { position: relative; flex: 1; align-self: stretch; margin: 2.25rem 0 0; padding: 1.25rem .9rem; background: #fff; border-radius: 1.25rem; border-bottom: 4px solid var(--c); box-shadow: 0 22px 34px -28px rgb(0 43 94 / .55); transition: translate .3s ease, box-shadow .3s ease; }
+    /* Small pointer from each card up to its icon. */
+    .pr-body::before { content: ""; position: absolute; top: -7px; left: calc(50% - 8px); width: 16px; height: 16px; rotate: 45deg; background: #fff; border-radius: 3px 0 0; }
+    .pr-list li:hover .pr-body { translate: 0 -5px; box-shadow: 0 30px 40px -28px var(--c); }
+  }
+  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+    .pr-mark { animation: pr-drive 1.1s linear infinite; }
+    .pr-icon::after { animation: pr-turn 22s linear infinite; }
+    .pr-pin { animation: pr-bob 3s ease-in-out infinite; }
+    .pr-list li:nth-child(even) .pr-pin { animation-delay: -1.5s; }
+  }
+  @keyframes pr-drive { to { stroke-dashoffset: -19; } }
+  @keyframes pr-turn { to { rotate: 360deg; } }
+  @keyframes pr-bob { 50% { transform: translate(-4px, -4px); } }
+
+  /* Phones and tablets: the road runs downwards, with a card for each step. */
+  @media (max-width: 63.99rem) {
+    .pr { padding: 3.5rem 0; }
+    .pr-stage { max-width: 34rem; margin: 2rem auto 0; }
+    .pr-list { position: relative; gap: 1rem; }
+    .pr-list::before { content: ""; position: absolute; left: 1rem; top: 1rem; bottom: 1rem; width: 1.5rem; border-radius: 999px; background: #1a2c4d; box-shadow: 0 14px 20px -10px rgb(0 28 64 / .35); }
+    .pr-list::after { content: ""; position: absolute; left: calc(1.75rem - 1.5px); top: 1.5rem; bottom: 1.5rem; width: 3px; background: repeating-linear-gradient(#ffcc99 0 10px, transparent 10px 19px); }
+    .pr-list li { grid-template-columns: 3.5rem 1fr; gap: .9rem; align-items: center; z-index: 1; }
+    .pr-pin { grid-row: auto; width: 3.25rem; height: 3.25rem; justify-self: center; border: 3px solid #fff; }
+    .pr-pin { rotate: -45deg; }
+    .pr-pin b { width: 2.15rem; height: 2.15rem; font-size: .9rem; rotate: 45deg; }
+    .pr-body { position: relative; padding: 1rem 1rem 1.1rem; background: #fff; border-radius: 1.1rem; border-left: 4px solid var(--c); box-shadow: 0 20px 32px -26px rgb(0 43 94 / .6); }
+    /* The pin points across at its card. */
+    .pr-body::before { content: ""; position: absolute; left: -11px; top: calc(50% - 7px); border: 7px solid transparent; border-right-color: var(--c); border-left: 0; }
+    .pr-icon { display: grid; place-items: center; position: absolute; right: .7rem; top: .7rem; width: 2.5rem; height: 2.5rem; border-radius: .85rem; color: #fff; background: linear-gradient(145deg, var(--c2), var(--c)); z-index: 2; }
+    .pr-list li .pr-icon { right: .75rem; }
+    .pr-icon svg { width: 1.4rem; height: 1.4rem; }
+    .pr-body h3 { display: flex; align-items: center; min-height: 2.5rem; padding-right: 2.75rem; line-height: 1.3; }
+  }
+  @media (max-width: 63.99rem) and (prefers-reduced-motion: no-preference) {
+    .pr-list::after { animation: pr-flow 1.4s linear infinite; }
+  }
+  @keyframes pr-flow { to { background-position: 0 19px; } }
 </style>

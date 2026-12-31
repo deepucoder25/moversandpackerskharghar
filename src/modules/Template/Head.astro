@@ -1,5 +1,6 @@
 ---
 import { site } from '../../config/site';
+import font from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
 import { assets } from '../../lib/assets';
 import { absolute, breadcrumbLd, type Crumb } from '../../lib/seo';
 
@@ -25,6 +26,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
 {/* Pages are served as plain files, so the security policy travels inside them. */}
 {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; frame-src https://www.youtube-nocookie.com; base-uri 'self'; form-action 'self'" />}
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
 <title>{title}</title>
 <meta name="description" content={description} />
 {noindex ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
@@ -36,7 +38,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
 <meta property="og:locale" content={site.locale} />
 {image && <meta property="og:image" content={absolute(image, Astro.site)} />}
 <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
-<meta name="theme-color" content="#243246" />
+<meta name="theme-color" content="#002b5e" />
 <link rel="icon" href="/favicon.ico" sizes="48x48" />
 <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

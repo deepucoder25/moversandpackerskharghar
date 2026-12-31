@@ -1,24 +1,29 @@
 title: Why Choose Us
-metaTitle: Why Customers Choose {{company}}
-metaDescription: The reasons customers in {{city}} choose {{company}}, and what to check when you compare providers.
+metaTitle: Why Choose {{company}} for Shifting in Kharghar
+metaDescription: Local offices in Kharghar, a 24 hour helpline, written quotes and a clear item list. Also what to check with any mover.
 ---
-There are many businesses like ours. Here is what makes us different, and what you should check with anyone you compare us with.
+You should be able to check what a mover says. This is what you can expect from us.
 
-## Experience
+## Offices you can visit
 
-We have been working since {{year}}. Write here what that experience means for the customer.
+We have two addresses in Kharghar, in Sector 10 and Sector 35E. Both are listed at the bottom of this page.
 
-## Clear prices
+## A phone that is answered
 
-Every job starts with a written proposal. No hidden charges.
+The helpline {{phone}} is open round the clock, every day. A second number, +91 9209230219, is also available.
 
-## One point of contact
+## The quote in writing
 
-You always know whom to call: {{phone}}.
+Ask us to show packing, loading, transport, unloading, tax, toll and insurance separately, so you know what you are paying for.
 
-## What to check with any provider
+## One company for the whole move
+
+Household goods, office equipment, car, bike and storage can be discussed in a single enquiry.
+
+## What to check with any mover
 
 - A real office address
-- A written proposal
-- Reviews from real customers
-- Clear payment terms
+- A written quotation with contact details
+- The advance and balance terms
+- Insurance cover and exclusions in writing
+- A signed item list

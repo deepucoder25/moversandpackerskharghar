@@ -1,98 +1,112 @@
 ---
-// Phones and tablets get a bottom bar (number, WhatsApp, quote). Desktop gets two floating buttons;
+// Phones and tablets get a bottom bar (number, WhatsApp, quote). Desktop gets a floating truck with call and WhatsApp;
 // the quote button is already in the header there.
 import { site, whatsappLink } from '../../config/site';
-const item = 'flex h-14 min-w-0 items-center justify-center gap-1.5 text-sm font-bold whitespace-nowrap';
 ---
 <nav class="dock lg:hidden" aria-label="Quick contact">
   {site.phone && (
-    <a class:list={[item, 'grow-[1.25] border-t-2 border-[#0a1a30] bg-white text-[#0a1a30] tabular-nums active:bg-brand-50']} href={`tel:${site.phoneIntl}`} aria-label={`Call ${site.phone}`}>
-      <svg class="wiggle" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" /></svg>
-      {site.phone}
-    </a>
+    <div class="dock-call">
+      <i><svg class="wiggle" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" /></svg></i>
+      <span>
+        <a href={`tel:${site.phoneIntl}`} aria-label={`Call ${site.phone}`}>{site.phone}</a>
+        {site.phone2 && <a href={`tel:+91${site.phone2.replace(/\D/g, '').slice(-10)}`} aria-label={`Call ${site.phone2}`}>{site.phone2}</a>}
+      </span>
+    </div>
   )}
   {site.whatsapp && (
-    <a class:list={[item, 'grow bg-[#0f7a43] text-white active:bg-[#0b6235]']} target="_blank" rel="noopener"
-      href={whatsappLink()}>
+    <a class="dock-wa" target="_blank" rel="noopener" href={whatsappLink()} aria-label="WhatsApp">
       <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.700-4.800A8.500 8.500 0 1 1 8 19.400ZM9 8.500c0 3.500 3 6.500 6.500 6.500l1-1.800-2.300-1.100-1 1c-1.200-.500-2.300-1.600-2.800-2.800l1-1L10.300 7Z" /></svg>
-      WhatsApp
+      <span>Chat</span>
     </a>
   )}
-  <a class:list={[item, 'grow bg-brand-600 text-white active:bg-brand-700']} href="/contact-us/" data-quote>Enquire</a>
+  <a class="dock-quote" href="/contact-us/" data-quote>Enquire <span aria-hidden="true">→</span></a>
 </nav>
 
-<div class="float" aria-label="Quick contact" role="group">
-  {site.whatsapp && (
-    <a class="bg-[#0f7a43] hover:bg-[#0b6235]" target="_blank" rel="noopener"
-      href={whatsappLink()}>
-      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.700-4.800A8.500 8.500 0 1 1 8 19.400ZM9 8.500c0 3.500 3 6.500 6.500 6.500l1-1.800-2.300-1.100-1 1c-1.200-.500-2.300-1.600-2.800-2.800l1-1L10.300 7Z" /></svg>
-      WhatsApp
-    </a>
-  )}
+<div class="truck" aria-label="Quick contact" role="group">
   {site.phone && (
-    <a class="bg-[#0a1a30] tabular-nums hover:bg-brand-700" href={`tel:${site.phoneIntl}`} aria-label={`Call ${site.phone}`}>
-      <svg class="wiggle" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" /></svg>
-      {site.phone}
+    <div class="truck-box">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" /></svg>
+      <span>
+        <small>Call to shift</small>
+        <a href={`tel:${site.phoneIntl}`} aria-label={`Call ${site.phone}`}>{site.phone}</a>
+        {site.phone2 && <a href={`tel:+91${site.phone2.replace(/\D/g, '').slice(-10)}`} aria-label={`Call ${site.phone2}`}>{site.phone2}</a>}
+      </span>
+    </div>
+  )}
+  {site.whatsapp && (
+    <a class="truck-cab" target="_blank" rel="noopener" href={whatsappLink()} aria-label="WhatsApp">
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.700-4.800A8.500 8.500 0 1 1 8 19.400ZM9 8.500c0 3.500 3 6.500 6.500 6.500l1-1.800-2.300-1.100-1 1c-1.200-.500-2.300-1.600-2.800-2.800l1-1L10.300 7Z" /></svg>
+      <span>WhatsApp</span>
     </a>
   )}
+  <i class="wheel wheel-back" aria-hidden="true"></i>
+  <i class="wheel wheel-front" aria-hidden="true"></i>
 </div>
 
 <style is:global>
-  .float { display: none; }
+  /* Desktop: a small shifting truck. The load box calls, the cab opens WhatsApp. */
+  .truck { display: none; }
   @media (width >= 64rem) {
-    .float {
-      position: fixed;
-      left: 1.25rem;
-      bottom: 1.25rem;
-      z-index: 30;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.625rem;
-    }
+    .truck { position: fixed; right: 1.25rem; bottom: 1.6rem; z-index: 30; display: flex; align-items: flex-end; gap: 3px; filter: drop-shadow(0 12px 14px rgb(18 38 63 / 0.35)); animation: truck-in 0.9s 0.3s cubic-bezier(.2,.8,.3,1) backwards; }
   }
-  .float > a {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    height: 3rem;
-    padding-inline: 1.125rem;
-    border: 2px solid #fff;
-    border-radius: 999px;
-    color: #fff;
-    font-size: 0.9375rem;
-    font-weight: 700;
-    box-shadow: 0 6px 18px -6px rgb(18 38 63 / 0.55);
-    transition: translate 0.2s ease, background-color 0.2s;
-  }
-  .float > a:hover { translate: 0 -2px; }
-  .float .wiggle { animation: dock-wiggle 5s ease-in-out infinite; }
+  .truck a, .truck-box { color: #fff; }
+  .truck-cab { transition: filter 0.2s; }
+  .truck-cab:hover { filter: brightness(1.12); }
+  .truck-box { display: flex; align-items: center; gap: 0.6rem; height: 5rem; padding-inline: 0.9rem 1.1rem; border-radius: 0.5rem 0.25rem 0.25rem 0.5rem; background: linear-gradient(#ff7a14, #e65c00) top / 100% 100%; box-shadow: inset 0 -0.45rem 0 #12223a; padding-bottom: 0.7rem; line-height: 1.15; }
+  .truck-box small { display: block; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+  .truck-box a { display: block; font-size: 1rem; font-weight: 800; line-height: 1.35; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .truck-box a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .truck-cab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 4.8rem; height: 5rem; padding-bottom: 1.05rem; border-radius: 0.35rem 1.6rem 0.4rem 0.25rem; background: #0f7a43; box-shadow: inset 0 -0.45rem 0 #12223a; font-size: 0.62rem; font-weight: 800; }
+  .truck-cab svg { width: 1.6rem; height: 1.6rem; }
+  /* Headlight. */
+  .truck-cab::after { content: ''; position: absolute; right: 0; bottom: 0.65rem; width: 0.3rem; height: 0.5rem; border-radius: 2px 0 0 2px; background: #ffe58a; }
+  .wheel { position: absolute; bottom: -0.75rem; width: 1.4rem; height: 1.4rem; border: 0.3rem solid #12223a; border-radius: 999px; background: conic-gradient(#fff 25%, #8b9bb8 0 50%, #fff 0 75%, #8b9bb8 0); pointer-events: none; }
+  .wheel-back { left: 1.1rem; }
+  .wheel-front { right: 1rem; }
+  .truck:hover .wheel { animation: truck-wheel 0.7s linear infinite; }
+  @keyframes truck-in { from { translate: 120% 0; } }
+  @keyframes truck-wheel { to { rotate: 360deg; } }
+  /* Phones: a floating rounded bar. */
   .dock {
     position: fixed;
-    inset-inline: 0;
-    bottom: 0;
+    inset-inline: 0.6rem;
+    bottom: calc(0.6rem + env(safe-area-inset-bottom));
     z-index: 30;
     display: flex;
-    padding-bottom: env(safe-area-inset-bottom);
-    background: #0a1a30;
-    box-shadow: 0 -4px 14px -6px rgb(18 38 63 / 0.3);
+    align-items: stretch;
+    gap: 0.4rem;
+    padding: 0.4rem;
+    border: 1px solid #dfe7f5;
+    border-radius: 1.4rem;
+    background: rgb(255 255 255 / 0.95);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 16px 34px -10px rgb(18 38 63 / 0.45);
     transition: translate 0.25s ease, visibility 0.25s;
     animation: dock-in 0.35s 0.2s ease-out backwards;
   }
-  .dock > a { flex-basis: 0; }
+  .dock > a { display: flex; align-items: center; justify-content: center; gap: 0.4rem; min-width: 0; height: 3.25rem; border-radius: 1.05rem; font-size: 0.85rem; font-weight: 800; white-space: nowrap; }
+  .dock > a:active { scale: 0.96; }
+  .dock-call { display: flex; flex: 1 1 auto; align-items: center; gap: 0.4rem; min-width: 0; color: #12223a; }
+  .dock-call i { display: grid; flex: none; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; background: linear-gradient(135deg, #ff7a14, #b34700); color: #fff; box-shadow: 0 8px 14px -6px rgb(230 92 0 / 0.8); }
+  /* Each number is its own link, one under the other. */
+  .dock-call span { display: grid; gap: 0.25rem; }
+  .dock-call a { display: flex; align-items: center; min-height: 1.6rem; font-size: 0.84rem; font-weight: 800; line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .dock-call a:active { color: #b34700; }
+  .dock > .dock-wa { flex: none; flex-direction: column; gap: 0; width: 3.5rem; background: linear-gradient(135deg, #1a9d57, #0b6235); color: #fff; font-size: 0.62rem; }
+  .dock > .dock-quote { flex: none; padding-inline: 0.95rem; background: linear-gradient(135deg, #2f6fd6, #0a4ebd 55%, #002b5e); color: #fff; }
   @media (width >= 64rem) { .dock { display: none; } }
   @media (width < 64rem) {
     /* Room for the bar under the footer, and for sticky buttons above it. */
-    body { --dock: 3.5rem; }
+    body { --dock: 5.25rem; }
     body > footer { padding-bottom: calc(var(--dock) + env(safe-area-inset-bottom)); }
     /* Out of the way while someone is typing, so it never covers a field above the keyboard. */
     body:has(textarea:focus, select:focus, input:not([type='radio'], [type='checkbox']):focus) .dock {
-      translate: 0 110%;
+      translate: 0 150%;
       visibility: hidden;
     }
   }
   .dock .wiggle { flex-shrink: 0; animation: dock-wiggle 5s ease-in-out infinite; }
-  @keyframes dock-in { from { translate: 0 100%; } }
+  @keyframes dock-in { from { translate: 0 150%; } }
   @keyframes dock-wiggle {
     0%, 82%, 100% { rotate: 0deg; }
     86% { rotate: -14deg; }
@@ -100,7 +114,6 @@ const item = 'flex h-14 min-w-0 items-center justify-center gap-1.5 text-sm font
     94% { rotate: -6deg; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .dock, .dock .wiggle, .float .wiggle { animation: none; }
-    .float > a { transition: none; }
+    .dock, .dock .wiggle, .truck, .truck:hover .wheel { animation: none; }
   }
 </style>

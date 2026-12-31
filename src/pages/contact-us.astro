@@ -18,10 +18,11 @@ const crumbs = [{ name: 'Home', href: '/' }, { name: page.title, href: '/contact
         {site.phone && <p><span class="label">Phone</span><a class="text-2xl font-bold text-brand-600" href={`tel:${site.phoneIntl}`}>{site.phone}</a></p>}
         {site.phone2 && <p class="mt-4"><span class="label">Second number</span><a class="text-xl font-bold text-brand-600" href={`tel:+91${site.phone2.replace(/\D/g, "").slice(-10)}`}>{site.phone2}</a></p>}
         {<p class="mt-4" data-email hidden={!site.email}><span class="label">Email</span><a href={`mailto:${site.email}`}>{site.email}</a></p>}
-        <p class="mt-4"><span class="label">Address</span>{site.addressText}</p>
+        <p class="mt-4"><span class="label">Head office</span>{site.addressText}</p>
+        {site.address2 && <p class="mt-4"><span class="label">Second office</span>{site.address2}</p>}
       </div>
       <Content page={page} />
     </div>
-    <BookingForm source="contact" heading="Send an enquiry" compact />
+    <div class="slip"><BookingForm source="contact" heading="Send an enquiry" compact /></div>
   </div>
 </Layout>

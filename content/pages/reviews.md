@@ -1,5 +1,5 @@
 title: Customer Reviews
 metaTitle: Customer Reviews | {{company}}
-metaDescription: Reviews written by customers of {{company}}, published after approval, with the date and where each was written.
+metaDescription: Reviews written by customers of {{company}}, published after a check.
 ---
-What our customers say about working with us. Reviews are published after a quick check.
+Moved with us? Tell others how it went. Reviews are published after a quick check.

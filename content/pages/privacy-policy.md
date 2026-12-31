@@ -2,7 +2,7 @@ title: Privacy Policy
 metaTitle: Privacy Policy | {{company}}
 metaDescription: What {{company}} stores when you send an enquiry or a review on this website, why, who sees it and how to ask for a correction or deletion.
 ---
-This policy explains what {{company}} ({{address}}) stores when you use this website. Have it checked by someone who knows the law that applies to your business.
+This policy explains what {{company}} ({{address}}) stores when you use this website.
 
 ## What we collect
 
@@ -18,7 +18,7 @@ Only our staff who handle enquiries and reviews. We do not sell your details.
 
 ## How long we keep it
 
-Write how long you keep enquiries and reviews.
+We keep them only as long as needed to reply, complete your booking and meet legal record requirements.
 
 ## Your choices
 

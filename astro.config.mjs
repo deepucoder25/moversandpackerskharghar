@@ -6,6 +6,8 @@ export default defineConfig({
   // Plain files. Blog, reviews, sitemap and "page not found" are filled in by the PHP backend.
   output: 'static',
   trailingSlash: 'always',
+  // Styles travel inside each page, so nothing has to be fetched before it can be shown.
+  build: { inlineStylesheets: 'always' },
   // The security policy blocks data: URLs for fonts, so small font files must stay as files.
   vite: { plugins: [tailwindcss()], build: { assetsInlineLimit: 0 } },
 });

@@ -69,6 +69,7 @@ class Reviews extends Api
     private function fields(): array
     {
         $in = $this->input();
+        $city = $in->text('city', 0, 60, false);
         $row = [
             'author' => $in->text('author', 2, 80),
             'rating' => $in->number('rating', 1, 5),
@@ -80,7 +81,7 @@ class Reviews extends Api
         ];
         $in->done();
 
-        return $row;
+        return $row + ['city' => $city ?: null];
     }
 
     public function create()

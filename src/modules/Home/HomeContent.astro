@@ -1,0 +1,204 @@
+---
+// The home page text from content/pages/home.md, shown as boxes instead of long columns.
+// Each section gets a layout picked from its heading. Lists become boxes with an icon, and every
+// table row becomes its own box, labelled from the table's header row.
+import type { PageContent } from '../../lib/api';
+import { site } from '../../config/site';
+interface Props { page: PageContent }
+const { page } = Astro.props;
+
+const P: Record<string, string> = {
+  home: 'M3 11 12 3l9 8M5 9.5V21h14V9.5M10 21v-6h4v6',
+  pin: 'M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21ZM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
+  truck: 'M2 6h11v10H2zM13 9h5l3 4v3h-8M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',
+  building: 'M4 21V4h11v17M15 9h5v12M2 21h20M8 8h3M8 12h3M8 16h3',
+  car: 'M5 17H2v-4l3-1 3-5h8l3 5 3 1v4h-3M9 17h6M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',
+  store: 'M3 21V9l9-5 9 5v12M7 21v-8h10v8M7 17h10',
+  box: 'M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9M7.5 5.2l9 4.6',
+  stairs: 'M3 21h4v-4h4v-4h4V9h4V5h2',
+  walk: 'M13 5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM9 22l3-7-2-3 1-5 3 3 3 1M11 7l-4 2-1 4M13 15l3 3 1 4',
+  wrench: 'M14.5 6.5a4.5 4.5 0 0 0-6 5.8L3 17.8 6.2 21l5.5-5.5a4.5 4.5 0 0 0 5.8-6l-3 3-3-3z',
+  calendar: 'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5M8 14h3M13 17h3',
+  doc: 'M6 2h9l4 4v16H6zM14 2v5h5M9 12h7M9 16h7',
+  lift: 'M5 3h14v18H5zM12 3v18M8 10l1-2 1 2M14 14l1 2 1-2',
+  parking: 'M4 3h16v18H4zM9 17V7h4a3 3 0 0 1 0 6H9',
+  swap: 'M4 8h15l-4-4M20 16H5l4 4',
+  bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 11c.6.5 1 1.2 1 2h5c0-.8.4-1.500 1-2A6 6 0 0 0 12 3Z',
+  rain: 'M7 15h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.500A3.3 3.3 0 0 0 7 15ZM8 18l-1 3M13 18l-1 3M18 18l-1 3',
+  rupee: 'M7 4h11M7 9h11M10 4c6 0 6 10-1 10H7l8 7',
+  shield: 'M12 2 4 5v6c0 5 3.5 9 8 11 4.500-2 8-6 8-11V5zM8.500 12l2.500 2.500 4.500-5',
+  camera: 'M3 7h4l2-3h6l2 3h4v13H3zM12 17a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7Z',
+  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l4 2',
+  check: 'M4 12.500 9.500 18 20 6',
+  glass: 'M6 3h12l-1 7a5 5 0 0 1-10 0zM12 15v6M8 21h8',
+  tv: 'M3 5h18v12H3zM8 21h8M12 17v4',
+  fridge: 'M6 2h12v20H6zM6 10h12M9 5v2M9 13v3',
+  sofa: 'M5 11V6h14v5M3 11h4v4h10v-4h4v7H3zM6 18v2M18 18v2',
+  bed: 'M3 20V6M3 16h18v4M21 16v-4a3 3 0 0 0-3-3h-7v7M7 12.500a2 2 0 1 0 0-.1',
+  pot: 'M4 10h16v7a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM2 10h20M9 6c0-1.500 1.500-1.500 1.500-3M14 6c0-1.500 1.500-1.500 1.500-3',
+};
+const icon = (k: string) => `<svg class="hc-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[k]}"/></svg>`;
+
+// The first match wins, so the more exact headings come first.
+// heading pattern, layout name, small label above the heading, icons for the boxes in order
+const layouts: [RegExp, string, string, string[]][] = [
+  [/charges|price/i, 'rates', 'Price guide', ['box', 'stairs', 'walk', 'wrench', 'calendar']],
+  [/before moving day/i, 'society', 'Get ready', ['doc', 'lift', 'parking', 'rain']],
+  [/packed|packing/i, 'pack', 'Packing', ['glass', 'tv', 'fridge', 'sofa', 'bed', 'pot']],
+  [/sectors|areas/i, 'areas', 'Where we work', []],
+  [/another city/i, 'routes', 'Long distance', ['pin']],
+  [/choose packers|check a moving/i, 'checks', 'Stay safe', ['pin', 'doc', 'rupee', 'box', 'check', 'camera', 'truck']],
+  [/vehicle does/i, 'truck', 'Truck size', ['truck']],
+  [/week by week/i, 'plan', 'Timeline', []],
+  [/lower your/i, 'save', 'Save money', ['calendar', 'sofa', 'box', 'lift', 'parking', 'truck', 'doc']],
+  [/office shifting/i, 'office', 'Offices and employees', []],
+  [/insurance/i, 'cover', 'Insurance', ['rupee', 'doc', 'camera', 'box', 'clock']],
+];
+
+const strip = (h: string) => h.replace(/<[^>]+>/g, '').trim();
+function boxes(html: string, icons: string[], keepTable = false) {
+  let n = 0;
+  const next = () => (icons.length ? icon(icons[n++ % icons.length]!) : '');
+  return html
+    .replace(/<table[^>]*>([\s\S]*?)<\/table>/g, (_, inner: string) => {
+      // The price guide is easier to compare as one table, so it stays one.
+      if (keepTable) return `<div class="hc-price" tabindex="0" role="region" aria-label="Price table"><table>${inner.replace(/<tr[^>]*>\s*<td[^>]*>([\s\S]*?)<\/td>/g, '<tr><th scope="row">$1</th>')}</table></div>`;
+      const labels = [...inner.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map((m) => strip(m[1]!));
+      const body = inner.split(/<\/thead>/)[1] ?? inner;
+      const rows = [...body.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].map((r) => [...r[1]!.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((c) => c[1]!));
+      // Still a real table in the HTML (search engines read it as one); the CSS draws each row as a box.
+      const head = labels.map((l) => `<th scope="col">${l}</th>`).join('');
+      const attr = (l = '') => l.replace(/"/g, '&quot;');
+      return `<table class="hc-table"><thead><tr>${head}</tr></thead><tbody class="hc-rows">${rows.map((cells) => `<tr><th scope="row">${next()}${cells[0]}</th>${cells.slice(1).map((c, i) => `<td data-label="${attr(labels[i + 1])}"><span>${c}</span></td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    })
+    .replace(/<(ul|ol)>([\s\S]*?)<\/\1>/g, (_, tag: string, inner: string) =>
+      `<${tag} class="hc-list">${inner.replace(/<li[^>]*>([\s\S]*?)<\/li>/g, (_m: string, item: string) => `<li>${next()}<div>${item}</div></li>`)}</${tag}>`);
+}
+
+const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const bands = page.sections.map((s, i) => {
+  const found = layouts.find(([re]) => re.test(s.heading));
+  return { ...s, id: slug(s.heading), kind: found?.[1] ?? 'services', kicker: found?.[2] ?? 'Home moves', body: boxes(s.html, found?.[3] ?? ['home', 'pin', 'truck', 'building', 'car', 'store'], found?.[1] === 'rates'), tint: i % 2 === 1 };
+});
+// The same list as the locations page of the old site.
+const areas = [...[2, 4, 6, 7, 8, 10, 11, 12, 15, 18, 19, 20, 21, 34, 35].map((n) => `Sector ${n}`), 'Utsav Chowk', 'Shilp Chowk', 'Jalvayu Vihar', 'Kendriya Vihar', 'Hiranandani'];
+---
+{bands.map((b) => (
+  <section id={b.id} class:list={['hc', `hc-${b.kind}`, b.tint && 'hc-tint']} aria-labelledby={`${b.id}-t`}>
+    <div class="wrap">
+      <header class="hc-head">
+        <p class="kicker">{b.kicker}</p>
+        <h2 id={`${b.id}-t`} class="section-title">{b.heading}</h2>
+      </header>
+      {b.kind === 'areas' && (
+        <ul class="hc-chips" aria-label="Kharghar areas we cover">
+          {areas.map((a) => <li><Fragment set:html={icon('pin')} /><span>Packers &amp; Movers {a} Kharghar</span></li>)}
+        </ul>
+      )}
+      <div class="hc-body" set:html={b.body} />
+      {b.kind === 'rates' && <p class="hc-cta"><a class="btn btn-accent" href="/contact-us/" data-quote>Get your exact price</a></p>}
+      {b.kind === 'areas' && site.phone && <p class="hc-cta"><a class="btn btn-dark" href={`tel:${site.phoneIntl}`}>Ask about your area</a></p>}
+    </div>
+  </section>
+))}
+
+<style is:global>
+  .hc { padding: 4rem 0; background: #fff; }
+  .hc-tint { background: #f5f8ff; }
+  .hc-head { max-width: 46rem; margin: 0 auto 1.25rem; text-align: center; }
+  .hc-body { color: #46566f; line-height: 1.7; }
+  .hc-body > p { max-width: 48rem; margin: 0 auto 1rem; text-align: center; }
+  .hc-body a { color: #0a4ebd; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .hc-body strong { color: #12223a; }
+  /* A paragraph that follows the boxes is a closing note. */
+  .hc-body > :is(ul, ol, table, .hc-price) ~ p:not(:has(+ :is(ul, ol, table, .hc-price))) { max-width: 56rem; margin-top: 1.25rem; padding: 1rem 1.4rem; border: 1px dashed #c5d5f2; border-radius: 1rem; background: rgb(10 78 189 / .035); font-size: .95rem; }
+  .hc-body > p + :is(ul, ol, table) { margin-top: 2rem; }
+  .hc-body > :is(ul, ol, table, .hc-price) ~ p:has(+ :is(ul, ol, table, .hc-price)) { margin-top: 2rem; font-weight: 700; color: #12223a; }
+  .hc-cta { margin-top: 1.5rem; text-align: center; }
+
+  /* Boxes */
+  .hc-table { display: block; }
+  .hc-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .hc-body :is(.hc-list, .hc-rows) { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; margin: 1.5rem 0; padding: 0; list-style: none; }
+  .hc-body :is(.hc-list > li, .hc-rows > tr) { --cols: 1; flex: 0 0 calc((100% - (var(--cols) - 1) * 1rem) / var(--cols)); min-width: 0; padding: 1.35rem; background: #fff; border: 1px solid #e0e8f6; border-radius: 1.25rem; box-shadow: 0 22px 36px -30px rgb(0 43 94 / .45); transition: transform .25s ease, border-color .25s ease; }
+  .hc-body :is(.hc-list > li, .hc-rows > tr):hover { transform: translateY(-4px); border-color: #9dbbec; }
+  .hc-ic { display: block; width: 3rem; height: 3rem; margin-bottom: .9rem; padding: .65rem; border-radius: .9rem; background: #eaf1fd; color: #0a4ebd; }
+  .hc-body :is(li:nth-child(even) > .hc-ic, tr:nth-child(even) .hc-ic) { background: #fff0e3; color: #b34700; }
+  .hc-list strong { display: block; margin-bottom: .2rem; font-size: 1.05rem; }
+  .hc-rows > tr { display: block; }
+  .hc-rows th { display: block; text-align: left; font-size: 1.1rem; font-weight: 800; line-height: 1.35; color: #12223a; }
+  .hc-rows th + td { margin-top: .75rem; }
+  .hc-rows td { display: block; padding: .55rem 0; border-top: 1px solid #e8eef9; }
+  .hc-rows td::before { content: attr(data-label); display: block; font-size: .74rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #7a89a6; }
+  .hc-rows td > span { color: #2b3b55; }
+
+  /* Price table. On a narrow screen it slides sideways and the move size stays in view. */
+  .hc-price { width: 100%; margin: 1.75rem 0; overflow-x: auto; background: #fff; border: 1px solid #e0e8f6; border-radius: 1.25rem; box-shadow: 0 30px 46px -34px rgb(0 43 94 / .45); }
+  .hc-price table { width: 100%; min-width: 40rem; border-collapse: collapse; text-align: left; }
+  .hc-price :is(th, td) { padding: 1rem 1.25rem; white-space: nowrap; }
+  .hc-price thead th { background: #0a4ebd; color: #fff; font-size: .8rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+  .hc-price tbody tr { border-top: 1px solid #e8eef9; transition: background-color .2s ease; }
+  .hc-price tbody tr:nth-child(even) { background: #f8faff; }
+  .hc-price tbody tr:hover { background: #fff6ec; }
+  .hc-price tbody th { position: sticky; left: 0; background: inherit; font-weight: 800; color: #12223a; }
+  .hc-price tbody tr:nth-child(odd):not(:hover) th { background: #fff; }
+  .hc-price td { font-weight: 700; color: #2b3b55; }
+  .hc-price td::before { content: '₹'; margin-right: .1rem; color: #b34700; }
+  @media (max-width: 39.99rem) { .hc-price :is(th, td) { padding: .8rem .85rem; font-size: .85rem; } .hc-price table { min-width: 34rem; } }
+
+  /* Pack table has one value per row, so its label is not needed on screen. */
+  .hc-pack .hc-rows td { border: 0; padding: 0; }
+  .hc-pack .hc-rows td::before { display: none; }
+
+  .hc-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; max-width: 52rem; margin: 1.5rem auto; padding: 0; list-style: none; }
+  .hc-chips li { display: inline-flex; align-items: center; gap: .4rem; padding: .5rem 1rem; border: 1px solid #e0e8f6; border-radius: 999px; background: #fff; font-size: .92rem; font-weight: 700; color: #12223a; }
+  .hc-chips .hc-ic { width: 1rem; height: 1rem; margin: 0; padding: 0; background: none; color: #e65c00; }
+
+  /* Week by week: a line with a dot for each step. */
+  .hc-body.hc-body .hc-rows { position: relative; }
+  .hc-plan .hc-body .hc-rows { display: block; max-width: 46rem; margin-inline: auto; padding-left: 2.25rem; counter-reset: step; }
+  .hc-plan .hc-body .hc-rows::before { content: ''; position: absolute; left: .9rem; top: 1rem; bottom: 1rem; width: 2px; background: linear-gradient(#0a4ebd, #e65c00); }
+  .hc-plan .hc-body .hc-rows > tr { position: relative; counter-increment: step; margin-bottom: .8rem; padding: 1rem 1.25rem; }
+  .hc-plan .hc-body .hc-rows > tr::before { content: counter(step); position: absolute; left: -2.25rem; top: 1rem; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 999px; background: #0a4ebd; color: #fff; font-size: .8rem; font-weight: 800; box-shadow: 0 0 0 4px #fff; }
+  .hc-plan.hc-tint .hc-body .hc-rows > tr::before { box-shadow: 0 0 0 4px #f5f8ff; }
+  .hc-plan .hc-rows th + td { margin-top: .25rem; }
+  .hc-plan .hc-rows td { border: 0; padding: 0; }
+  .hc-plan .hc-rows td::before { display: none; }
+
+  /* Two boxes in a row on phones where the text is short. */
+  .hc-routes .hc-body .hc-rows > tr, .hc-pack .hc-body .hc-rows > tr, .hc-services .hc-body .hc-list > li, .hc-save .hc-body .hc-list > li, .hc-checks .hc-body .hc-list > li { --cols: 2; padding: 1rem; }
+  @media (max-width: 39.99rem) { .hc-save .hc-list, .hc-checks .hc-list { font-size: .85rem; } }
+  @media (max-width: 39.99rem) { .hc-routes .hc-rows th, .hc-pack .hc-rows th { font-size: .95rem; } .hc-routes .hc-rows td, .hc-pack .hc-rows td, .hc-services .hc-list { font-size: .85rem; } }
+
+  @media (min-width: 40rem) {
+    .hc-body :is(.hc-list > li, .hc-rows > tr) { --cols: 2; }
+  }
+  @media (min-width: 64rem) {
+    .hc { padding: 5rem 0; }
+    .hc-services .hc-body .hc-list > li, .hc-pack .hc-body .hc-rows > tr { --cols: 3; }
+    .hc-society .hc-body .hc-list > li { --cols: 4; }
+    .hc-rates .hc-body .hc-list > li { --cols: 5; padding: 1.1rem; }
+    .hc-body :is(.hc-list > li, .hc-rows > tr) { --cols: 3; }
+    .hc-truck .hc-body .hc-rows > tr, .hc-routes .hc-body .hc-rows > tr, .hc-save .hc-body .hc-list > li, .hc-checks .hc-body .hc-list > li { --cols: 4; }
+  }
+  /* Icon and title share one row. */
+  .hc-rows th:has(.hc-ic) { display: flex; align-items: center; gap: .75rem; }
+  .hc-rows th .hc-ic { flex: none; margin: 0; }
+  .hc-list > li:has(strong) { position: relative; }
+  .hc-list > li:has(strong) > .hc-ic { position: absolute; margin: 0; }
+  .hc-list > li strong { display: flex; align-items: center; min-height: 3rem; margin-bottom: .5rem; padding-left: 3.75rem; line-height: 1.3; }
+  @media (max-width: 39.99rem) {
+    .hc-pack .hc-rows th { gap: .5rem; }
+    .hc-pack .hc-rows th .hc-ic { width: 2.25rem; height: 2.25rem; padding: .45rem; }
+  }
+  /* The price heading stays on one row: its size follows the screen width. */
+  .hc-rates .hc-head { max-width: none; }
+  .hc-rates .section-title { font-size: min(2.5rem, 4.6vw); white-space: nowrap; }
+  /* Sectors: the whole width, in even columns. */
+  .hc-areas .hc-chips { display: grid; grid-template-columns: repeat(2, 1fr); max-width: none; }
+  .hc-areas .hc-chips li { justify-content: flex-start; padding: .7rem .85rem; border-radius: .9rem; line-height: 1.35; font-size: .85rem; }
+  .hc-areas .hc-chips .hc-ic { flex: none; }
+  .hc-areas .hc-body > p { max-width: none; }
+  @media (min-width: 48rem) { .hc-areas .hc-chips { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 64rem) { .hc-areas .hc-chips { grid-template-columns: repeat(4, 1fr); } }
+</style>

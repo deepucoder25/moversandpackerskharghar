@@ -28,6 +28,8 @@ export interface SiteConfig {
   whatsappText: string;
   address: Address;
   addressText: string;
+  /** Second office. */
+  address2?: string;
   established?: number;
   happyClients?: string;
   /** For search engines (LocalBusiness priceRange). '' leaves it out. */
@@ -65,6 +67,7 @@ export const site: SiteConfig = {
     country: comp.country,
   },
   addressText: comp.address,
+  address2: comp.address2 || undefined,
   established: Number(comp.startYear) || undefined,
   priceRange: comp.priceRange,
   happyClients: comp.happyClients,

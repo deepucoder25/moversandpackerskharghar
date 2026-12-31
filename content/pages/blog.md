@@ -1,5 +1,5 @@
 title: Blog
-metaTitle: Articles and Tips | {{company}}
-metaDescription: Practical articles and tips from {{company}}, {{city}}.
+metaTitle: Shifting Tips | {{company}}
+metaDescription: Practical notes on packing and moving from Kharghar.
 ---
-Articles and tips from our team.
+Practical notes on packing and moving.

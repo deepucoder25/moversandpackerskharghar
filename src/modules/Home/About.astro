@@ -1,0 +1,52 @@
+---
+// Who we are, on the home page. The text is the "## About ..." section of content/pages/home.md.
+import { site } from '../../config/site';
+interface Props { heading: string; html: string }
+const { heading, html } = Astro.props;
+const offices = [['Sector 10 office', site.addressText], ['Sector 35E office', site.address2]].filter(([, a]) => a);
+---
+<section class="ab" aria-labelledby="about-title">
+  <div class="wrap grid items-center gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+    <div>
+      <p class="kicker">About us</p>
+      <h2 id="about-title" class="section-title">{heading}</h2>
+      <div class="ab-text mt-5" set:html={html} />
+      <div class="mt-7 flex flex-wrap gap-3">
+        <a class="btn btn-accent px-6" href="/about-us/">More about us</a>
+        {site.phone && <a class="btn btn-dark px-6" href={`tel:${site.phoneIntl}`}>Call {site.phone}</a>}
+      </div>
+    </div>
+    <div class="ab-side">
+      <svg class="ab-art" viewBox="0 0 320 190" fill="none" stroke="#12223a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <ellipse cx="160" cy="174" rx="146" ry="9" fill="#0a4ebd" opacity=".12" stroke="none" />
+        <path d="M22 92v78h76V92L60 60z" fill="#fff" /><path d="M12 98 60 56l48 42" stroke="#0a4ebd" stroke-width="7" />
+        <path d="M46 170v-40h28v40" fill="#ffcc99" /><path d="M30 108h14v14H30zM76 108h14v14H76z" fill="#dbe7fb" />
+        <path d="M122 76h98v80h-98z" fill="#0a4ebd" /><path d="M220 100h38l26 34v22h-64z" fill="#ffcc99" /><path d="M231 110h23l17 23h-40z" fill="#dbe7fb" />
+        <path d="M150 100h42v34h-42z" fill="#ffb066" /><path d="M171 100v13" />
+        <circle cx="150" cy="160" r="14" fill="#fff" /><circle cx="258" cy="160" r="14" fill="#fff" /><circle cx="150" cy="160" r="4" fill="#12223a" /><circle cx="258" cy="160" r="4" fill="#12223a" />
+        <path d="M290 148h24v22h-24z" fill="#ffb066" /><path d="M293 128h18v20h-18z" fill="#ffcc99" />
+        <path d="M136 46h30M150 58h44M230 62h26" stroke="#e65c00" />
+      </svg>
+      <ul class="ab-offices">
+        {offices.map(([name, address]) => (
+          <li>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+            <div><h3>{name}</h3><p>{address}</p></div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .ab { padding: 4.5rem 0; background: #fff; }
+  .ab-text p { margin-bottom: .9rem; line-height: 1.75; color: #46566f; }
+  .ab-side { padding: 1.25rem; border-radius: 1.75rem; background: linear-gradient(160deg, #eef4fe, #fff1e2); }
+  .ab-art { display: block; width: 100%; height: auto; margin-bottom: 1rem; }
+  .ab-offices { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
+  .ab-offices li { display: flex; gap: .85rem; padding: 1rem 1.1rem; border-radius: 1.1rem; background: #fff; color: #0a4ebd; box-shadow: 0 20px 34px -30px rgb(0 43 94 / .5); }
+  .ab-offices svg { flex: none; }
+  .ab-offices h3 { font-weight: 800; color: #12223a; }
+  .ab-offices p { margin-top: .15rem; font-size: .88rem; line-height: 1.55; color: #5b6b85; }
+</style>

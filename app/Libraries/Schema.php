@@ -33,7 +33,9 @@ final class Schema
      * Adds columns that older databases do not have yet. When you add a column to schema.sql later,
      * list it here too, so a site that is already live gets it: 'table' => ['column' => 'TYPE'].
      */
-    private const ADDED_COLUMNS = [];
+    private const ADDED_COLUMNS = [
+        'bookings' => ['move_from' => 'VARCHAR(120)', 'move_to' => 'VARCHAR(120)'],
+    ];
 
     private static function upgrade(): bool
     {

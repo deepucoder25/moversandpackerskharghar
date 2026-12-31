@@ -1,17 +1,17 @@
 title: About Us
-metaTitle: About {{company}}, {{city}}
-metaDescription: {{company}} has been serving customers in {{city}} since {{year}}. Who we are, what we do and how to reach us.
+metaTitle: About {{company}}, Kharghar
+metaDescription: {{company}} is a shifting company with offices in Sector 10 and Sector 35E, Kharghar. What we do and how to reach us.
 ---
-{{company}} started in {{year}} in {{city}}. Tell your story here: who founded the business, why, and what you are proud of. Keep it true and specific; visitors trust details more than claims.
+{{company}} is a shifting company in Kharghar. We pack and move homes and offices, carry cars and bikes, and store goods for people who need time between two addresses.
 
-## Our team
+## What we do
 
-Who does the work? Mention experience, training or qualifications that matter to customers.
+Home, local and intercity moves, office relocation, vehicle transport and storage. You can book a full move or only the parts you want help with.
 
-## What we stand for
+## How we like to work
 
-Two or three things you always do, such as clear prices, on-time delivery or after-sales support.
+A written quote with the charges listed separately, an item list you sign, and a phone number that is answered. Helpline: {{phone}}, open 24 hours.
 
-## Where we work
+## Where we are
 
-Describe the areas you serve and where your office is: {{address}}.
+Our offices are in Sector 10 and in Owe Village, Sector 35E. We serve Kharghar, the rest of Navi Mumbai and moves to other states.

@@ -1,0 +1,81 @@
+---
+// Small drawings for the service boxes. Same line weight and colours in all of them.
+interface Props { slug: string }
+const { slug } = Astro.props;
+---
+<svg class="sart" viewBox="0 0 96 80" fill="none" stroke="#12223a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <ellipse cx="48" cy="72" rx="40" ry="4" fill="#0a4ebd" opacity=".12" stroke="none" />
+
+  {slug === 'home-shifting' && <>
+    <path d="M18 36v34h44V36L40 18z" fill="#fff" />
+    <path d="M12 39 40 15l28 24" stroke="#0a4ebd" stroke-width="5" />
+    <path d="M32 70V52h14v18" fill="#ffcc99" />
+    <path d="M23 43h9v8h-9zM47 43h9v8h-9z" fill="#dbe7fb" />
+    <path d="M62 52h22v18H62z" fill="#ffb066" />
+    <path d="M70 52v7h6v-7" fill="#fff" />
+    <path d="M68 40h14v12H68z" fill="#ffcc99" />
+  </>}
+
+  {slug === 'local-shifting' && <>
+    <path d="m12 46 24-8 24 8 24-8v24l-24 8-24-8-24 8z" fill="#dbe7fb" />
+    <path d="M36 38v24M60 46v24" />
+    <path d="M20 62c8-12 18 4 28-6s18 2 26-6" stroke="#e65c00" stroke-dasharray="2 5" />
+    <path d="M48 50S33 36 33 24a15 15 0 0 1 30 0c0 12-15 26-15 26Z" fill="#e65c00" />
+    <circle cx="48" cy="24" r="6" fill="#fff" />
+  </>}
+
+  {slug === 'domestic-relocation' && <>
+    <path d="M24 22h40v40H24z" fill="#0a4ebd" />
+    <path d="M64 34h14l10 14v14H64z" fill="#ffcc99" />
+    <path d="M69 39h7l7 10H69z" fill="#dbe7fb" />
+    <path d="M34 34h18v16H34z" fill="#ffb066" />
+    <path d="M43 34v6" />
+    <circle cx="37" cy="64" r="7" fill="#fff" /><circle cx="74" cy="64" r="7" fill="#fff" />
+    <circle cx="37" cy="64" r="2" fill="#12223a" /><circle cx="74" cy="64" r="2" fill="#12223a" />
+    <path d="M6 30h12M10 40h8M4 50h14" stroke="#e65c00" />
+  </>}
+
+  {slug === 'office-relocation' && <>
+    <path d="M14 14h34v56H14z" fill="#0a4ebd" />
+    <path d="M21 22h7v7h-7zM34 22h7v7h-7zM21 36h7v7h-7zM34 36h7v7h-7zM21 50h7v7h-7zM34 50h7v7h-7z" fill="#dbe7fb" />
+    <path d="M52 30h32v24H52z" fill="#fff" />
+    <path d="M57 35h22v14H57z" fill="#ffcc99" />
+    <path d="M68 54v6M60 60h16" />
+    <path d="M50 60h38M54 60v10M84 60v10" stroke="#e65c00" stroke-width="3" />
+  </>}
+
+  {slug === 'car-transportation' && <>
+    <path d="M8 58V46l12-4 12-18h28l15 18 13 4v12z" fill="#0a4ebd" />
+    <path d="M34 29h11v13H25zM50 29h9l11 13H50z" fill="#dbe7fb" />
+    <path d="M8 48h7" stroke="#ffcc99" stroke-width="4" /><path d="M82 48h6" stroke="#e65c00" stroke-width="4" />
+    <circle cx="27" cy="59" r="10" fill="#12223a" /><circle cx="69" cy="59" r="10" fill="#12223a" />
+    <circle cx="27" cy="59" r="3.5" fill="#fff" /><circle cx="69" cy="59" r="3.5" fill="#fff" />
+  </>}
+
+  {slug === 'bike-transportation' && <>
+    <circle cx="20" cy="56" r="13" fill="#fff" stroke-width="4" /><circle cx="76" cy="56" r="13" fill="#fff" stroke-width="4" />
+    <path d="M20 56 34 40h26l16 16M34 40l12 18h14l6-18" />
+    <path d="M32 40c6-12 18-12 24-4l12-1-4 14-18 6H38z" fill="#e65c00" />
+    <path d="M22 34h18l-4 6H26z" fill="#12223a" />
+    <path d="m66 35-6-15h-9" stroke-width="3" />
+    <circle cx="68" cy="33" r="4" fill="#ffcc99" />
+    <circle cx="20" cy="56" r="3" fill="#0a4ebd" /><circle cx="76" cy="56" r="3" fill="#0a4ebd" />
+  </>}
+
+  {slug === 'warehouse-and-storage' && <>
+    <path d="M12 32 48 12l36 20v38H12z" fill="#fff" />
+    <path d="M8 34 48 11l40 23" stroke="#0a4ebd" stroke-width="5" />
+    <path d="M22 38h52v32H22z" fill="#dbe7fb" />
+    <path d="M22 45h52" />
+    <path d="M28 56h16v14H28zM44 56h16v14H44z" fill="#ffb066" />
+    <path d="M36 45h16v11H36z" fill="#ffcc99" />
+    <path d="M36 56v5M52 56v5M44 45v4" />
+  </>}
+
+  {slug === 'ask' && <>
+    <path d="M14 18h48v32H36L22 62V50h-8z" fill="#fff" />
+    <path d="M46 34h38v26h-6v10L66 60H46z" fill="#ffcc99" />
+    <circle cx="27" cy="34" r="2.5" fill="#e65c00" /><circle cx="38" cy="34" r="2.5" fill="#e65c00" /><circle cx="49" cy="26" r="2.5" fill="#e65c00" />
+    <path d="M56 45h18M56 52h12" />
+  </>}
+</svg>

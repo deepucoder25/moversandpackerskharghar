@@ -330,7 +330,7 @@ async function booking(id: number) {
   openModal([b.name, pill(b.status)], [
     facts([
       ['Phone', b.phone && phoneLink(b.phone)], ['Email', b.email], ['Service', b.service_type],
-      ['Preferred date', b.preferred_date], ['Message', b.requirements], ['Source', b.source],
+      ['Preferred date', b.preferred_date], ['Moving from', b.move_from], ['Moving to', b.move_to], ['Message', b.requirements], ['Source', b.source],
       ['Reference', b.reference], ['Received', fmt(b.created_at)],
     ]),
     inline(form([{ name: 'status', label: 'Enquiry status', options: BOOKING_STATUSES, value: b.status }],
@@ -538,7 +538,7 @@ async function media() {
 
 /* ---------- Reviews ---------- */
 const reviewPayload = (r: any, status: string) => ({
-  author: r.author, rating: Number(r.rating), body: r.body, source: r.source, reviewDate: r.review_date ?? r.reviewDate ?? '', status,
+  author: r.author, rating: Number(r.rating), body: r.body, source: r.source, reviewDate: r.review_date ?? r.reviewDate ?? '', city: r.city ?? '', status,
 });
 
 function editReview(editing?: any) {
@@ -548,6 +548,7 @@ function editReview(editing?: any) {
       { name: 'author', label: 'Customer name', value: editing?.author, required: true, max: 80 },
       { name: 'rating', label: 'Rating', options: [['5', '★★★★★'], ['4', '★★★★'], ['3', '★★★'], ['2', '★★'], ['1', '★']], value: editing?.rating ?? 5 },
       { name: 'source', label: 'Source', placeholder: 'Google, written feedback', value: editing?.source, required: true, max: 100 },
+      { name: 'city', label: 'City', value: editing?.city, max: 60 },
       { name: 'reviewDate', label: 'Review date', type: 'date', value: editing?.review_date },
       { name: 'status', label: 'Status', options: ['pending', 'approved', 'rejected'], value: editing?.status ?? 'pending' },
       { name: 'body', label: 'Review text', type: 'textarea', rows: 4, value: editing?.body, required: true, max: 2000, wide: true },
@@ -557,6 +558,86 @@ function editReview(editing?: any) {
       finished();
     }),
   ], { guard: true });
+}
+
+/** Rows from CSV text, or from cells copied out of Excel or Google Sheets (tabs). */
+function readRows(text: string): string[][] {
+  const split = text.split('\n')[0]!.includes('\t') ? '\t' : ',';
+  const rows: string[][] = [];
+  let row: string[] = [], cell = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]!;
+    if (quoted) {
+      if (c !== '"') cell += c;
+      else if (text[i + 1] === '"') cell += text[++i];
+      else quoted = false;
+    } else if (c === '"' && !cell) quoted = true;
+    else if (c === split) { row.push(cell); cell = ''; }
+    else if (c === '\n') { rows.push([...row, cell]); row = []; cell = ''; }
+    else if (c !== '\r') cell += c;
+  }
+  rows.push([...row, cell]);
+  return rows.map((r) => r.map((v) => v.trim())).filter((r) => r.some(Boolean));
+}
+
+/** A header row names the columns, in any order. Without one they are: author, rating, body, source, date, city. */
+const reviewColumns: Record<string, string> = { author: 'author', name: 'author', 'customer name': 'author', rating: 'rating', stars: 'rating',
+  body: 'body', review: 'body', 'review text': 'body', source: 'source', date: 'date', 'review date': 'date', city: 'city' };
+
+/** Every row is checked before anything is saved. */
+function readReviews(text: string, defaultSource: string) {
+  const rows = readRows(text.replace(/^\uFEFF/, '').replace(/[\u201C\u201D]/g, '"').trim());
+  const header = (rows[0] ?? []).map((v) => reviewColumns[v.toLowerCase()] ?? '');
+  const named = header.includes('author') && header.includes('rating');
+  const columns = named ? header : ['author', 'rating', 'body', 'source', 'date', 'city'];
+  return rows.slice(named ? 1 : 0).map((cells, i) => {
+    // Commas in a last column without quotes belong to that column.
+    if (cells.length > columns.length) cells = [...cells.slice(0, columns.length - 1), cells.slice(columns.length - 1).join(', ')];
+    const get = (name: string) => cells[columns.indexOf(name)] ?? '';
+    const author = get('author'), rating = get('rating'), body = get('body'), city = get('city'), date = get('date');
+    const source = get('source') || defaultSource;
+    const d = date.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+    const reviewDate = d ? `${d[3]}-${d[2]!.padStart(2, '0')}-${d[1]!.padStart(2, '0')}` : date;
+    const wrong = author.length < 2 || author.length > 80 ? 'customer name is missing or too long'
+      : !/^[1-5]$/.test(rating) ? 'rating must be 1 to 5'
+      : body.length < 2 || body.length > 2000 ? 'review text is missing or too long'
+      : source.length < 2 || source.length > 100 ? 'source is missing. Fill "Source for rows without one"'
+      : reviewDate && !/^\d{4}-\d{2}-\d{2}$/.test(reviewDate) ? 'date must be like 2025-03-21'
+      : city.length > 60 ? 'city is too long' : '';
+    if (wrong) throw new Error(`Row ${i + (named ? 2 : 1)}: ${wrong}`);
+    return { author, rating, body, source, reviewDate, city };
+  });
+}
+
+function importReviews(existing: any[]) {
+  const box = h('textarea', { name: 'rows', class: 'field', rows: 10, required: true, 'aria-label': 'Reviews',
+    placeholder: 'author,rating,body,source,date,city\nCustomer name,5,"Review text, in their words",Google,2025-03-21,Kharghar' });
+  const file = h('input', { type: 'file', class: 'field', accept: '.csv,.txt' });
+  file.addEventListener('change', async () => { if (file.files?.[0]) box.value = await file.files[0].text(); });
+  openModal(['Import many reviews'], [
+    h('p', {}, h('small', {}, 'Paste rows from Excel or Google Sheets, or choose a CSV file. First row can be a header: author, rating, body, source, date (YYYY-MM-DD), city. Without a header, columns are read in that order. Only real customer reviews, please.')),
+    form([
+      h('div', { class: 'wide' }, h('span', { class: 'label' }, 'CSV file (optional)'), file),
+      h('div', { class: 'wide' }, h('span', { class: 'label' }, 'Or paste here'), box),
+      { name: 'source', label: 'Source for rows without one', placeholder: 'Google, written feedback', max: 100 },
+      { name: 'status', label: 'Save as', options: ['approved', 'pending'], value: 'approved' },
+    ], 'Import', async (f) => {
+      const list = readReviews(box.value, String(f.source ?? '').trim());
+      if (!list.length) throw new Error('No reviews found');
+      // A review that is already saved is left out, so the same file can be imported again safely.
+      const seen = new Set(existing.map((r) => `${r.author}|${r.body}`));
+      let added = 0;
+      for (const r of list) {
+        const key = `${r.author}|${r.body}`;
+        if (seen.has(key)) continue;
+        await api('/admin/reviews', 'POST', reviewPayload(r, f.status!));
+        seen.add(key);
+        added++;
+      }
+      notify(`${added} added, ${list.length - added} already there`);
+      finished();
+    }),
+  ], { wide: true, guard: true });
 }
 
 function reviewItem(r: any) {
@@ -584,7 +665,7 @@ async function reviews() {
   if (!here()) return;
   refresh = reviews;
   show(
-    bar('Reviews', items.length, button('Add', () => editReview(), '', 'plus')),
+    bar('Reviews', items.length, button('Import many', () => importReviews(items), 'btn-light', 'download'), button('Add', () => editReview(), '', 'plus')),
     grid(items.map((r: any) => keyed(tile(() => reviewItem(r),
       h('div', { class: 'row' }, stars(Number(r.rating)), pill(r.status)),
       h('strong', {}, r.author),

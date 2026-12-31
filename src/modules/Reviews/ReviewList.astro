@@ -10,7 +10,7 @@ const api = import.meta.env.PUBLIC_API_URL || '/api/v1';
       <div class="flex items-center gap-3">
         <span class="grid size-11 shrink-0 place-items-center rounded-full bg-brand-600 text-lg font-extrabold text-white" aria-hidden="true">{r.initial ?? r.author.trim().charAt(0).toUpperCase()}</span>
         <span class="min-w-0">
-          <span class="block font-bold text-[#0a1a30]">{r.author}</span>
+          <span class="block font-bold text-[#12223a]">{r.author}</span>
           <span class="block text-xs text-ink-500">{r.meta ?? [r.city, r.source, r.review_date].filter(Boolean).join(' · ')}</span>
         </span>
       </div>

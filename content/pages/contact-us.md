@@ -1,13 +1,9 @@
 title: Contact Us
-metaTitle: Contact {{company}} | Call {{phone}}
-metaDescription: Call {{phone}}, message on WhatsApp, or send an enquiry to {{company}}, {{city}}. We reply the same working day.
+metaTitle: Contact {{company}}, Kharghar | {{phone}}
+metaDescription: Call {{phone}}, message on WhatsApp or send an enquiry. Offices in Sector 10 and Sector 35E, Kharghar.
 ---
-Call {{phone}}, message us on WhatsApp, or send the form. We reply the same working day.
+Call {{phone}}, message us on WhatsApp, or send the form. The helpline is open 24 hours.
 
-## Office
+## What to tell us
 
-{{address}}
-
-## Working hours
-
-Monday to Saturday, 10 am to 7 pm. Change these to your real hours.
+Both addresses, the moving date, your flat or office size, the floor and whether there is a lift. Photos of large items help us quote more accurately.

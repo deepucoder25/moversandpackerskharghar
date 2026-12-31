@@ -1,5 +1,5 @@
-title: Our Services
-metaTitle: Services in {{city}} | {{company}}
-metaDescription: The services offered by {{company}} in {{city}}. See what each one includes and how to ask for a price.
+title: Shifting Services in Kharghar
+metaTitle: Shifting Services in Kharghar | {{company}}
+metaDescription: Home shifting, local and intercity moves, office relocation, car and bike transport and storage from Kharghar.
 ---
-Everything we offer, with what each service includes. Not sure which one you need? Call {{phone}}.
+Choose the service closest to what you need. If your move involves more than one, such as a home and a car, one enquiry is enough.

@@ -5,12 +5,10 @@ import ServiceList from '../modules/Services/ServiceList.astro';
 import Cta from '../modules/Contacts/Cta.astro';
 import { need, type PageContent } from '../lib/api';
 import { fillPage, businessLd } from '../lib/seo';
-import { assets } from '../lib/assets';
 import { site } from '../config/site';
 
 const page = fillPage(await need<PageContent>('/pages/about-us'));
 const crumbs = [{ name: 'Home', href: '/' }, { name: page.title, href: '/about-us/' }];
-const hero = assets.hero;
 const facts = [
   site.established && { value: String(site.established), label: 'Established' },
   site.happyClients && { value: site.happyClients, label: 'Happy clients' },
@@ -29,19 +27,21 @@ const steps = [
 
   <section class="wrap mt-10 grid items-center gap-10 lg:grid-cols-2">
     <div>
-      <h2 class="text-3xl">A business based in {site.address.locality}</h2>
+      <h2 class="section-title">Two offices in {site.address.locality}</h2>
       <div class="prose mt-3" set:html={page.intro} />
       <div class="mt-5 flex flex-wrap gap-3">
         <a class="btn btn-accent" href="/contact-us/">Send an enquiry</a>
         {site.phone && <a class="btn btn-light" href={`tel:${site.phoneIntl}`}>Call {site.phone}</a>}
       </div>
     </div>
-    <div class="flex justify-center rounded-lg bg-brand-50 p-6">
-      {hero ? (
-        <img src={hero[0]!.src} srcset={hero.map((v) => `${v.src} ${v.width}w`).join(', ')} sizes="(min-width: 1024px) 34rem, 100vw"
-          width={hero[0]!.width} height={hero[0]!.height} alt={site.name} class="rounded-lg" />
-      ) : null}
-    </div>
+    <ul class="grid gap-4">
+      {[['Head office', site.addressText], ['Second office', site.address2]].filter(([, v]) => v).map(([label, value]) => (
+        <li class="rounded-2xl border border-line bg-white p-6 shadow-[0_28px_44px_-34px_rgb(0_43_94/.5)]">
+          <p class="text-lg font-extrabold text-accent">{label}</p>
+          <address class="mt-2 not-italic">{value}</address>
+        </li>
+      ))}
+    </ul>
   </section>
 
   {facts.length > 0 && (
@@ -67,7 +67,7 @@ const steps = [
   </section>
 
   <section class="wrap mt-14">
-    <h2 class="text-2xl">How we start working together</h2>
+    <h2 class="section-title">How we start working together</h2>
     <ol class="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {steps.map((s, i) => (
         <li class="border-t-2 border-line pt-4">
@@ -82,14 +82,5 @@ const steps = [
 
   <section class="wrap mt-14"><ServiceList heading="What we do" /></section>
 
-  <section class="wrap mt-14">
-    <div class="card sm:flex sm:items-center sm:justify-between sm:gap-6">
-      <div>
-        <h2 class="text-xl">Our office</h2>
-        <address class="mt-1 not-italic">{site.addressText}</address>
-      </div>
-      <a class="btn btn-dark mt-4 sm:mt-0" href="/contact-us/">Contact us</a>
-    </div>
-  </section>
   <Cta />
 </Layout>

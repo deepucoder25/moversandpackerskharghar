@@ -42,6 +42,7 @@ CREATE INDEX idx_audit_entity ON audit_logs(entity, entity_id);
 CREATE TABLE bookings (
   id {ID}, reference VARCHAR(20) NOT NULL UNIQUE, name VARCHAR(80) NOT NULL, phone VARCHAR(20) NOT NULL,
   email VARCHAR(120), service_type VARCHAR(80), preferred_date VARCHAR(10),
+  move_from VARCHAR(120), move_to VARCHAR(120),
   requirements {LONG}, source VARCHAR(20) NOT NULL, status VARCHAR(12) NOT NULL DEFAULT 'new',
   created_at VARCHAR(30) NOT NULL, updated_at VARCHAR(30) NOT NULL
 ) {END};

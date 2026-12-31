@@ -1,35 +1,35 @@
 title: How It Works
-metaTitle: How It Works, from Enquiry to Delivery | {{company}}
-metaDescription: The steps of working with {{company}}: enquiry, proposal, booking, the work itself and after-sales support.
+metaTitle: How Shifting Works, from Enquiry to Delivery | {{company}}
+metaDescription: The six steps of a move with {{company}}: enquiry, survey, quote, booking, packing and delivery.
 ---
-It is easier when you know what comes next. These are the steps in order. Headings that start with a number become a timeline on this page.
+These are the steps of a move, in order.
 
 ## 1. Enquiry
 
-You call {{phone}}, message on WhatsApp, or fill in the form on this site. Tell us what you need and when. Everything sent through the website appears in our admin panel as a new enquiry.
+Call {{phone}}, send a WhatsApp message or fill in the form. Tell us the two addresses, the date and the flat or office size.
 
-## 2. Understanding the job
+## 2. Looking at the goods
 
-We ask a few questions, and may ask for photos or documents, so the proposal is accurate.
+We ask about the big items, floors and lifts. Photos or a video help. For large homes and offices we arrange a visit.
 
-## 3. Proposal
+## 3. Written quote
 
-We send a written proposal: what is included, what is not, the price and the payment terms.
+You receive the price with the services it covers. Ask about anything that is unclear before you agree.
 
 ## 4. Booking
 
-When you accept, we agree a start date and confirm it in writing.
+Confirm the date, the advance and the balance. Then book your society lift and ask for the NOC.
 
-## 5. The work
+## 5. Packing and loading
 
-Our team does the work and keeps you informed at each stage.
+The crew packs, marks the cartons and loads. Go through the item list with them and sign it.
 
-## 6. Handover and support
+## 6. Delivery
 
-We check the finished work with you. If anything needs attention afterwards, call us.
+Goods are unloaded and placed. Count the cartons and check furniture and appliances before signing off.
 
 ## FAQ
 
-### Can I change the plan after booking?
+### Can I add items after booking?
 
-Yes. Tell us as early as possible; changes may affect the price or the date.
+Yes, but tell us early. More goods may need a bigger vehicle and change the price.
