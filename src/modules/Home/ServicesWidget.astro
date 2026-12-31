@@ -1,7 +1,8 @@
 ---
 import { getServices } from '../../lib/api';
 import { site } from '../../config/site';
-import ServiceArt from './ServiceArt.astro';
+import { assets, photo } from '../../lib/assets';
+const crew = photo('unicorn-express-crew-with-truck', '(min-width: 1024px) 18rem, 50vw');
 const services = await getServices();
 ---
 <section class="svx py-20 lg:py-24" aria-labelledby="services-title">
@@ -15,7 +16,7 @@ const services = await getServices();
       {services.map((s) => (
         <li>
           <a class="svx-box" href={`/services/${s.slug}/`}>
-            <span class="svx-art"><ServiceArt slug={s.slug} /></span>
+            {assets.services[s.slug] && <span class="svx-art"><img src={assets.services[s.slug]![0]!.src} width={assets.services[s.slug]![0]!.width} height={assets.services[s.slug]![0]!.height} alt={s.name} loading="lazy" /></span>}
             <span class="svx-name">{s.name}</span>
             <span class="svx-text">{s.summary}</span>
             <span class="svx-more">View details <span aria-hidden="true">→</span></span>
@@ -24,7 +25,7 @@ const services = await getServices();
       ))}
       <li>
         <a class="svx-box svx-ask" href="/contact-us/" data-quote>
-          <span class="svx-art"><ServiceArt slug="ask" /></span>
+          {crew && <span class="svx-art"><img {...crew} /></span>}
           <span class="svx-name">Not sure which one you need?</span>
           <span class="svx-text">Send us both addresses and the date. We will suggest the right option.</span>
           <span class="svx-more">Ask us <span aria-hidden="true">→</span></span>
@@ -81,6 +82,12 @@ const services = await getServices();
   @keyframes svx-float { 50% { translate: 0 -5px; } }
   .svx-grid > li { min-width: 0; }
   .svx-art .sart { max-width: 92%; }
+  /* The boxes hold photos, which fill the frame. */
+  .svx-art::before, .svx-art::after { display: none; }
+  .svx-art { display: block; }
+  .svx-art img { display: block; object-position: 50% 55%; }
+  .svx-art img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+  .svx-box:hover .svx-art img { transform: scale(1.06); }
   /* Phones: two boxes in a row, with everything a size smaller. */
   @media (max-width: 39.99rem) {
     .svx-box { padding: .45rem .45rem .9rem; border-radius: 1rem; }

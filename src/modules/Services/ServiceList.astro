@@ -18,7 +18,7 @@ const services = (await getServices()).filter((s) => s.slug !== exclude);
             <a class="scard" href={`/services/${s.slug}/`}>
               {img && <img src={img[0]!.src} width={img[0]!.width} height={img[0]!.height} alt={s.name} loading="lazy" class="aspect-[16/10] w-full object-cover" />}
               <span class="scard-body">
-                <svg class="scard-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons[s.slug] ?? carton} />
+                {!img && <svg class="scard-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons[s.slug] ?? carton} />}
                 <span class="scard-name">{s.name}</span>
                 <span class="scard-text">{s.summary}</span>
                 <span class="scard-more">View details →</span>

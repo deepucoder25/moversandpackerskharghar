@@ -5,6 +5,7 @@ import Hero from '../../modules/Home/Hero.astro';
 import { areas, areaPath, areaTitle } from '../../lib/areas';
 import { getServices } from '../../lib/api';
 import { businessLd } from '../../lib/seo';
+import { photo } from '../../lib/assets';
 import { site, whatsappLink } from '../../config/site';
 
 export function getStaticPaths() {
@@ -29,6 +30,20 @@ const answers = html.slice(bodyEnd).split(/<h3[^>]*>/).slice(1).map((part) => {
   const [q, a = ''] = part.split('</h3>');
   return { q, a };
 });
+// Three work photos for each page. The starting one moves along, so neighbouring pages do not repeat the same set.
+const work = [
+  'unicorn-express-team-packing-carton', 'wrapped-sofa-chairs-ready-to-load', 'team-stretch-wrapping-furniture',
+  'unicorn-express-truck-loading-at-night', 'sofa-packed-in-corrugated-sheet', 'motorcycle-wrapped-for-transport',
+  'wrapped-sofa-set-before-loading', 'tall-furniture-packed-at-building-entrance', 'cupboard-wrapped-inside-flat',
+  'wrapped-furniture-near-staircase',
+];
+const start = areas.findIndex((a) => a.slug === area.slug) * 3;
+const shots = [0, 1, 2].map((i) => photo(work[(start + i) % work.length]!, '(min-width: 48rem) 24rem, 100vw')).filter((p) => p !== undefined);
+// A photo sits beside the text of every other section. Sections with a table keep the full width.
+const roomy = parts.map((part, i) => (part.includes('<table') ? -1 : i)).filter((i) => i >= 0);
+const places = roomy.filter((_, n) => n % 2 === 0).slice(0, shots.length);
+const shotFor = (i: number) => (places.includes(i) ? shots[places.indexOf(i)] : undefined);
+
 const services = await getServices();
 const title = areaTitle(area);
 const crumbs = [{ name: 'Home', href: '/' }, { name: 'Locations', href: '/locations/' }, { name: area.name, href: areaPath(area) }];
@@ -39,7 +54,15 @@ const others = areas.filter((a) => a.slug !== area.slug);
   {article && (
     <div class="wrap mt-10">
       <article class="prose area-article max-w-none!">
-        {parts.map((part) => <section class="area-block" set:html={part} />)}
+        {parts.map((part, i) => {
+          const shot = shotFor(i);
+          return (
+            <section class="area-block">
+              {shot && <img {...shot} decoding="async" class:list={['area-shot', { tall: shot.height > shot.width }]} />}
+              <Fragment set:html={part} />
+            </section>
+          );
+        })}
         <section class="area-block">
           <Fragment set:html={questionsHeading} />
           <div class="faq">
@@ -91,6 +114,13 @@ const others = areas.filter((a) => a.slug !== area.slug);
   .area-block { padding: 1.5rem 0; }
   .area-block:nth-child(even) { margin: 1rem 0; padding: 1.75rem 1.1rem; border: 1px solid #dbe6fb; border-radius: 1.5rem; background: linear-gradient(165deg, #f2f6fe, #fbfcff 70%); }
   @media (min-width: 48rem) { .area-block { padding: 1.75rem 2.25rem; } .area-block:nth-child(even) { padding: 2.25rem; } }
+  .area-block { display: flow-root; }
+  .area-shot { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 1.25rem; margin: 0 0 1.25rem; box-shadow: 0 25px 40px -28px rgb(0 43 94 / .6); }
+  .area-shot.tall { aspect-ratio: 4 / 5; }
+  @media (min-width: 48rem) {
+    .area-article .area-shot { float: right; width: 24rem; max-width: 45%; margin: 0 0 1rem 2rem; }
+    .area-article .area-shot.tall { width: 19rem; }
+  }
   .area-block > :is(p, ul, ol, table) { max-width: none; }
   .area-block > :last-child { margin-bottom: 0; }
   .area-article h2 { position: relative; margin-top: 0; padding-left: 1.15rem; scroll-margin-top: 6rem; }

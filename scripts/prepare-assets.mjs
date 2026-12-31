@@ -8,6 +8,7 @@ import sharp from 'sharp';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const source = join(root, 'assets', 'img');
 const out = join(root, 'public', 'img');
+const LIMIT = 50 * 1024;
 const IMAGE = /\.(png|jpe?g|webp|avif|svg)$/i;
 
 const list = (dir) =>
@@ -19,14 +20,16 @@ async function image(file, folder, name, widths, quality = 74) {
   const variants = [];
   for (const width of widths) {
     const target = `${name}-${width}.webp`;
-    // Keep each file under its size limit (about 50 KB on phones, 150 KB on desktop) by lowering quality a little at a time.
-    const limit = (width <= 768 ? 50 : 150) * 1024;
-    let info;
-    for (let q = quality; q >= 20; q -= 6) {
-      info = await sharp(file).rotate().resize({ width, withoutEnlargement: true }).webp({ quality: q, effort: 6 })
-        .toFile(join(out, folder, target));
-      if (info.size <= limit) break;
-    }
+    // Every file stays under 50 KB: lower the quality a step at a time, and if that is not enough, make it a little narrower.
+    let info, wide = width;
+    do {
+      for (let q = quality; q >= 38; q -= 6) {
+        info = await sharp(file).rotate().resize({ width: wide, withoutEnlargement: true }).webp({ quality: q, effort: 6 })
+          .toFile(join(out, folder, target));
+        if (info.size <= LIMIT) break;
+      }
+      wide = Math.round(Math.min(wide, info.width) * 0.88);
+    } while (info.size > LIMIT && wide > 200);
     variants.push({ src: `/img/${folder}/${target}`, width: info.width, height: info.height });
   }
   return variants;
@@ -69,10 +72,27 @@ for (const f of list(join(source, 'services'))) {
 }
 
 // Gallery files are captioned from their file names.
-const caption = (name) => slug(name).replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
+const caption = (name) => slug(name).replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase())
+  .replace(/\b(unicorn|express|mumbai|nagpur|delhi|kharghar)\b/g, (w) => w[0].toUpperCase() + w.slice(1));
 for (const f of list(join(source, 'gallery'))) {
-  manifest.gallery.push({ caption: caption(f), variants: await image(join(source, 'gallery', f), 'gallery', slug(f), [480, 960, 1600], 68) });
+  manifest.gallery.push({ name: slug(f), caption: caption(f), variants: await image(join(source, 'gallery', f), 'gallery', slug(f), [480, 800, 1200], 70) });
 }
+
+// Which gallery photo stands for each service, unless services/ holds a photo of its own.
+const stands = {
+  'home-shifting': 'packed-household-goods-and-cartons',
+  'local-shifting': 'truck-loading-at-housing-society',
+  'domestic-relocation': 'household-goods-loaded-in-truck',
+  'office-relocation': 'cartons-checked-against-item-list',
+  'car-transportation': 'unicorn-express-truck-side-view',
+  'bike-transportation': 'scooter-wrapped-and-loaded-in-truck',
+  'warehouse-and-storage': 'palletised-cartons-in-container',
+};
+for (const [service, name] of Object.entries(stands)) {
+  const photo = manifest.gallery.find((g) => g.name === name);
+  if (photo) manifest.services[service] ??= photo.variants;
+}
+manifest.hero ??= manifest.gallery.find((g) => g.name === 'unicorn-express-truck-side-view')?.variants ?? null;
 
 // Up to three small round faces for the "happy customers" badge: assets/img/faces/*.jpg
 for (const [i, f] of list(join(source, 'faces')).slice(0, 3).entries()) {

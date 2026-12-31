@@ -1,5 +1,5 @@
 ---
-import { site } from '../../config/site';
+import { site, mapLink } from '../../config/site';
 import { assets } from '../../lib/assets';
 import { socialIcon } from '../../lib/social';
 import { getServices } from '../../lib/api';
@@ -42,7 +42,7 @@ const company = [
         <div>
           <p class="font-bold text-navy">Head office</p>
           <address class="mt-1 not-italic">{site.addressText}</address>
-          <a class="mt-2 inline-block text-sm font-bold text-brand-600 hover:underline" href={map(site.addressText)} target="_blank" rel="noopener">Open in Google Maps →</a>
+          <a class="mt-2 inline-block text-sm font-bold text-brand-600 hover:underline" href={mapLink} target="_blank" rel="noopener">Open in Google Maps →</a>
         </div>
       </div>
       {site.address2 && (

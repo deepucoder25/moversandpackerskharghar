@@ -5,25 +5,13 @@ import Cta from '../modules/Contacts/Cta.astro';
 import { need, type PageContent } from '../lib/api';
 import { fillPage, businessLd } from '../lib/seo';
 import { site } from '../config/site';
+import { photo } from '../lib/assets';
 
 const page = fillPage(await need<PageContent>('/pages/about-us'));
-// Sections shown as half text, half drawing. The drawings are our own SVG.
+// Sections shown as half text, half photo.
 const art: Record<string, string> = {
-  'What we move': `
-    <circle cx="200" cy="150" r="138" fill="#eaf1fd"/><path d="M24 248h352" stroke="#c3d5f5" stroke-width="6" stroke-linecap="round"/>
-    <rect x="48" y="96" width="196" height="124" rx="12" fill="#0a4ebd"/><path d="M80 96v124M112 96v124" stroke="#2f6fd6" stroke-width="3"/>
-    <path d="M254 132h54l38 44v44h-92z" fill="#002b5e"/><path d="M266 144h36l24 30h-60z" fill="#bcd4fb"/>
-    <rect x="140" y="128" width="84" height="34" rx="6" fill="#e65c00"/><path d="M152 145h60" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
-    <g fill="#12223a"><circle cx="104" cy="226" r="24"/><circle cx="304" cy="226" r="24"/></g><g fill="#fff"><circle cx="104" cy="226" r="9"/><circle cx="304" cy="226" r="9"/></g>
-    <g fill="#f4b679" stroke="#c9813d" stroke-width="3"><rect x="70" y="56" width="54" height="40" rx="5"/><rect x="132" y="44" width="46" height="52" rx="5"/><rect x="186" y="66" width="40" height="30" rx="5"/></g>
-    <path d="M97 56v16M155 44v18M206 66v12" stroke="#fff1e3" stroke-width="7"/>`,
-  'How we price a job': `
-    <circle cx="200" cy="150" r="138" fill="#fff1e6"/>
-    <rect x="92" y="34" width="188" height="236" rx="16" fill="#fff" stroke="#002b5e" stroke-width="5"/>
-    <rect x="146" y="20" width="80" height="30" rx="9" fill="#002b5e"/>
-    <g stroke="#c3d5f5" stroke-width="9" stroke-linecap="round"><path d="M146 92h104M146 130h82M146 168h104M146 206h66"/></g>
-    <g fill="none" stroke="#0a4ebd" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M112 91l8 8 14-16M112 129l8 8 14-16M112 167l8 8 14-16M112 205l8 8 14-16"/></g>
-    <circle cx="288" cy="220" r="50" fill="#e65c00"/><text x="288" y="241" text-anchor="middle" font-size="58" font-weight="800" fill="#fff">₹</text>`,
+  'What we move': 'appliances-and-furniture-ready-to-load',
+  'How we price a job': 'cartons-checked-against-item-list',
 };
 
 const crumbs = [{ name: 'Home', href: '/' }, { name: page.title, href: '/about-us/' }];
@@ -57,7 +45,7 @@ const facts = [
           <h2>{s.heading}</h2>
           <div class="prose" set:html={s.html} />
         </div>
-        {art[s.heading] && <svg class="about-art" viewBox="0 0 400 290" aria-hidden="true" set:html={art[s.heading]} />}
+        {art[s.heading] && <img {...photo(art[s.heading]!)!} class="about-art" />}
       </section>
     ))}
   </div>
@@ -72,7 +60,7 @@ const facts = [
   .about-body h2 { padding-left: .9rem; border-left: 5px solid #e65c00; font-size: 1.5rem; font-weight: 800; color: #12223a; }
   .about-body .prose > p { max-width: none; }
   .about-body .prose > :last-child { margin-bottom: 0; }
-  .about-art { display: block; width: 100%; max-width: 30rem; height: auto; margin: 1.5rem auto 0; }
+  .about-art { display: block; width: 100%; max-width: 30rem; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 1.25rem; margin: 1.5rem auto 0; }
   .about-body > section:has(.about-art) { padding-inline: 0; border: 0; }
   .about-body > section[data-part="How we like to work"] { border: 0; background: linear-gradient(140deg, #002b5e, #0a4ebd); }
   .about-body > section[data-part="How we like to work"] :is(h2, p, strong, a) { color: #fff; }

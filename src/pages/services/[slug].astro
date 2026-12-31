@@ -36,7 +36,7 @@ const schema = [
         </div>
         {i === 0 && (image ? (
           <img src={image[0]!.src} srcset={image.map((v) => `${v.src} ${v.width}w`).join(', ')} sizes="(min-width: 1024px) 36rem, 100vw"
-            width={image[0]!.width} height={image[0]!.height} alt={`${service.name} by ${site.name}`} class="w-full rounded-2xl object-cover" fetchpriority="high" />
+            width={image[0]!.width} height={image[0]!.height} alt={`${service.name} by ${site.name}`} class="svc-art aspect-[4/3] w-full rounded-2xl object-cover" fetchpriority="high" />
         ) : (
           <svg class="svc-art" viewBox="0 0 400 320" aria-hidden="true">
             <circle cx="200" cy="155" r="140" fill="#eaf1fd" />

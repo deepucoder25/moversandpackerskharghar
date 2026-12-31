@@ -83,6 +83,10 @@ export const site: SiteConfig = {
   contentPages: comp.contentPages,
 };
 
+/** The head office on Google Maps: the business's own share link, and the map shown inside pages. */
+export const mapLink = 'https://maps.app.goo.gl/g5hZpzkd43bdXVmg8';
+export const mapEmbed = 'https://www.google.com/maps?q=Unicorn+Express+Packers+And+Movers&ll=19.0373486,73.0752953&z=16&hl=en&output=embed';
+
 /** A wa.me link that opens a chat with the business, starting with the given (or the default) message. */
 export const whatsappLink = (text = site.whatsappText) =>
   `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`;

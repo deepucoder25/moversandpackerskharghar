@@ -1,4 +1,4 @@
-import { site } from '../config/site';
+import { site, mapLink } from '../config/site';
 import { assets } from './assets';
 import type { PageContent } from './api';
 
@@ -41,6 +41,7 @@ export function businessLd(base: URL | undefined) {
     name: site.name,
     url: absolute('/', base),
     telephone: site.phoneIntl,
+    hasMap: mapLink,
     ...(site.priceRange ? { priceRange: site.priceRange } : {}),
     ...(assets.logo ? { logo: absolute(assets.logo[0]!.src, base) } : {}),
     ...(assets.hero ? { image: absolute(assets.hero[1]!.src, base) } : {}),
